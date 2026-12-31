@@ -960,6 +960,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                             avatarPath: s.me.avatarPath,
                             level: s.me.level,
                             showInputAvatar: s.showInputAvatar,
+                            hideAvatarLevel: s.display.hideAvatar,
                             heartComboDeadline:
                                 (gc.combo != null &&
                                     gc.combo!.gift.name == '小心心' &&
