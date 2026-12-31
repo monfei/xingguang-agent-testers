@@ -52,28 +52,39 @@ class ConsoleSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height * 0.92;
+    final media = MediaQuery.of(context);
+    final height = media.size.height * 0.92;
+    final keyboard = media.viewInsets.bottom;
     // 控制台以模态底部弹层展示，必须自带 ScaffoldMessenger/Scaffold，
     // 否则 showConsoleSnack 的提示会显示在弹层背后的页面底部，用户看不到。
+    // 键盘弹起时整块弹层上移键盘高度，内部 Scaffold 不再二次收缩（否则内容会被裁成顶部一条）。
     return ScaffoldMessenger(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Align(
-          alignment: Alignment.bottomCenter,
-          child: Container(
-            key: const Key('consoleSheetPanel'),
-            height: height,
-            decoration: const BoxDecoration(
-              color: AppColors.consoleBg,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            ),
-            child: SafeArea(
-              top: false,
-              child: ConsoleBody(
-                controller: controller,
-                title: '控制台',
-                showCloseButton: true,
-                showDragHandle: true,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: MediaQuery.removeViewInsets(
+          context: context,
+          removeBottom: true,
+          child: Scaffold(
+            resizeToAvoidBottomInset: false,
+            backgroundColor: Colors.transparent,
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                key: const Key('consoleSheetPanel'),
+                height: height,
+                decoration: const BoxDecoration(
+                  color: AppColors.consoleBg,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: ConsoleBody(
+                    controller: controller,
+                    title: '控制台',
+                    showCloseButton: true,
+                    showDragHandle: true,
+                  ),
+                ),
               ),
             ),
           ),
@@ -91,15 +102,22 @@ class ConsolePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.consoleBg,
-      body: SafeArea(
-        bottom: false,
-        child: ConsoleBody(
-          controller: controller,
-          title: '设置',
-          showVersionCard: true,
-          showLogout: true,
+    // 该页嵌在 MainShell 的 Scaffold 里：外层已按键盘高度收缩，这里不能再收缩一次
+    // （否则键盘弹起时内容只剩顶部一条），同时去掉残留 viewInsets 避免列表底部多出空白。
+    return MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        backgroundColor: AppColors.consoleBg,
+        body: SafeArea(
+          bottom: false,
+          child: ConsoleBody(
+            controller: controller,
+            title: '设置',
+            showVersionCard: true,
+            showLogout: true,
+          ),
         ),
       ),
     );
@@ -178,7 +196,11 @@ class ConsoleBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    // 控制台按固定尺寸排版：超大字号（2.0x）下标签会被挤成一字一行，这里封顶到 1.0。
+    return MediaQuery.withClampedTextScaling(
+      minScaleFactor: 0.8,
+      maxScaleFactor: 1.0,
+      child: Column(
       children: [
         if (showDragHandle) ...[
           const SizedBox(height: 10),
@@ -252,12 +274,7 @@ class ConsoleBody extends StatelessWidget {
         Expanded(
           child: ListView(
             key: const Key('consoleListView'),
-            padding: EdgeInsets.fromLTRB(
-              16,
-              4,
-              16,
-              24 + MediaQuery.of(context).viewInsets.bottom,
-            ),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             children: [
               GestureDetector(
                 key: const Key('inviteBanner'),
@@ -395,6 +412,7 @@ class ConsoleBody extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }
