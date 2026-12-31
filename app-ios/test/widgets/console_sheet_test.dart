@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:xingguangzhilian/core/api_client.dart';
+import 'package:xingguangzhilian/core/storage.dart';
 import 'package:xingguangzhilian/models/enums.dart';
+import 'package:xingguangzhilian/services/auth_service.dart';
 import 'package:xingguangzhilian/state/room_controller.dart';
+import 'package:xingguangzhilian/state/session_controller.dart';
 import 'package:xingguangzhilian/widgets/console/console_sheet.dart';
 
 import '../helpers/test_harness.dart';
+
+/// 月卡及以上会员（用于验证「小黄车」的会员门槛）。
+class _SvipSession extends SessionController {
+  _SvipSession()
+      : super(
+          auth: AuthService(api: ApiClient(baseUrl: 'http://example.test')),
+          storage: AppStorage(),
+        );
+
+  @override
+  bool get isSvipActive => true;
+}
 
 class _SheetHost extends StatelessWidget {
   const _SheetHost({required this.controller});
@@ -27,7 +43,7 @@ class _SheetHost extends StatelessWidget {
 }
 
 Future<({RoomController controller, FakeIconChannelRecorder icon})> pumpConsole(
-    WidgetTester tester) async {
+    WidgetTester tester, {bool svip = false}) async {
   configurePhoneView(tester);
   final controller = RoomController(
     MemoryRoomStore(),
@@ -39,6 +55,7 @@ Future<({RoomController controller, FakeIconChannelRecorder icon})> pumpConsole(
     home: _SheetHost(controller: controller),
     controller: controller,
     iconChannel: icon,
+    session: svip ? _SvipSession() : null,
   ));
   await tester.tap(find.text('open console'));
   await tester.pump();
@@ -123,7 +140,7 @@ void main() {
 
   testWidgets('group mode and cart exclude each other in the UI',
       (tester) async {
-    final ctx = await pumpConsole(tester);
+    final ctx = await pumpConsole(tester, svip: true);
     await scrollTo(tester, find.text('团播模式'));
     await tester.tap(find.text('团播模式'));
     await tester.pump();
