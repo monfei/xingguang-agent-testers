@@ -106,7 +106,7 @@ class RoomController extends ChangeNotifier {
       unawaited(
         CaptureLogService.instance.log(
           'capture_no_stream',
-          '解析成功但未获取到直播画面地址',
+          '未获取到直播画面地址',
           level: 'warn',
           input: room.input,
           detail: {
