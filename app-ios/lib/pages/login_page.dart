@@ -169,7 +169,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     // 矮屏（如 iPhone Safari 带底部工具栏的网页版）整体收紧登录页，
     // 让「立即注册」按钮也能在首屏直接看到，不需要往下滚。
-    final compact = MediaQuery.sizeOf(context).height < 780;
+    final compact = MediaQuery.sizeOf(context).height < 860;
     // 大字体（系统字号 > 1.15）时再收紧一档，保证小屏 + 大字号也能首屏看到「立即注册」。
     final dense = compact && MediaQuery.textScalerOf(context).scale(1.0) > 1.15;
     final logoSize = dense ? 64.0 : (compact ? 96.0 : 150.0);
@@ -423,7 +423,7 @@ class _LoginPageState extends State<LoginPage> {
                     child: TextButton(
                       key: const Key('deleteAccountLink'),
                       style: TextButton.styleFrom(
-                        minimumSize: const Size(0, 36),
+                        minimumSize: const Size(0, 44),
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
