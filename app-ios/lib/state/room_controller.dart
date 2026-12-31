@@ -67,6 +67,17 @@ class RoomController extends ChangeNotifier {
     return true;
   }
 
+  /// 直接切换到第 [index] 个已采集直播间（直播广场弹层里点选）。
+  bool selectRoom(int index) {
+    if (index < 0 || index >= _rooms.length || index == _roomIndex) {
+      return false;
+    }
+    _roomIndex = index;
+    _applyCapturedRoom(_rooms[_roomIndex]);
+    notifyListeners();
+    return true;
+  }
+
   void latestRoom() {
     if (_rooms.isEmpty) return;
     _roomIndex = _rooms.length - 1;
