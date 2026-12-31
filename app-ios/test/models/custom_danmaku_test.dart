@@ -47,14 +47,16 @@ void main() {
       );
     });
 
-    test('rejects missing fields and full-width at sign', () {
+    test('rejects missing fields', () {
       expect(() => parseCustomDanmaku('1@2@3@4@5'),
           throwsA(isA<CustomDanmakuParseException>()));
-      expect(
-        () => parseCustomDanmaku('1＠2＠3＠4＠a＠b'),
-        throwsA(isA<CustomDanmakuParseException>()
-            .having((e) => e.message, 'message', contains('@'))),
-      );
+    });
+
+    test('accepts full-width at sign from Chinese keyboards', () {
+      final items = parseCustomDanmaku('1＠2＠1＠0＠a＠b');
+      expect(items, hasLength(1));
+      expect(items.single.nickname, 'a');
+      expect(items.single.content, 'b');
     });
 
     test('rejects empty nickname or content', () {
