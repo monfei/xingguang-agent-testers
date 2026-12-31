@@ -261,6 +261,7 @@ class _LoginPageState extends State<LoginPage> {
                     child: TextField(
                       key: const Key('passwordField'),
                       controller: _passwordController,
+                      keyboardType: TextInputType.visiblePassword,
                       obscureText: _obscure,
                       maxLength: 64,
                       textInputAction: TextInputAction.done,
