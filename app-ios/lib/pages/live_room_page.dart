@@ -623,6 +623,123 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     showConsoleSheet(context, context.read<RoomController>());
   }
 
+  /// 「直播广场」：列出已采集的多个直播间，点选即可切换（没有采集时给出引导）。
+  Future<void> _openLiveSquareSheet(
+    BuildContext context,
+    RoomController controller,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF161822),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  '直播广场',
+                  key: Key('liveSquareTitle'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ListenableBuilder(
+                  listenable: controller,
+                  builder: (context, _) {
+                    final rooms = controller.rooms;
+                    final current = controller.roomIndex;
+                    if (rooms.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          '当前直播间：${controller.state.anchor.nickname}\n'
+                          '在控制台「1. 直播间壁纸」粘贴直播间分享链接采集后，可在这里切换多个直播间。',
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                            height: 1.5,
+                          ),
+                        ),
+                      );
+                    }
+                    return ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 320),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: rooms.length,
+                        separatorBuilder: (_, _) => const Divider(
+                          color: Colors.white12,
+                          height: 1,
+                        ),
+                        itemBuilder: (_, i) {
+                          final r = rooms[i];
+                          final name = r.nickname.isNotEmpty
+                              ? r.nickname
+                              : '直播间 ${i + 1}';
+                          final active = i == current;
+                          return ListTile(
+                            key: Key('liveSquareRoom_$i'),
+                            dense: true,
+                            title: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: active
+                                    ? const Color(0xFF8B5CF6)
+                                    : Colors.white,
+                                fontWeight: active
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
+                              ),
+                            ),
+                            subtitle: r.title.isNotEmpty
+                                ? Text(
+                                    r.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white54,
+                                      fontSize: 11,
+                                    ),
+                                  )
+                                : null,
+                            trailing: active
+                                ? const Icon(
+                                    Icons.check_circle,
+                                    color: Color(0xFF8B5CF6),
+                                    size: 18,
+                                  )
+                                : null,
+                            onTap: () {
+                              controller.selectRoom(i);
+                              Navigator.of(sheetContext).pop();
+                            },
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   /// 底部爱心按钮（qa03）：原版「直接赠送一个小心心」。
   Future<void> sendHeartGift() async {
     final gc = context.read<GiftController>();
@@ -680,7 +797,12 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     // 直播间嵌在 MainShell 的 Scaffold 里，软键盘弹起时外层 Scaffold 已经
     // 按 viewInsets 把页面高度缩到键盘上方；这里不能再额外按键盘高度上移，
     // 否则会重复扣一次键盘高度，在输入栏与键盘之间露出一块黑色区域。
-    return Scaffold(
+    // 直播间是按 1.1.55 固定尺寸还原的仿直播界面：系统字号很大（1.3x/2.0x）时
+    // 聊天、提示、底栏文字会互相覆盖，这里把直播间内的字号缩放封顶到 1.0。
+    return MediaQuery.withClampedTextScaling(
+      minScaleFactor: 0.8,
+      maxScaleFactor: 1.0,
+      child: Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.black,
       body: GestureDetector(
@@ -758,6 +880,8 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                           child: TopOverlay(
                             state: s,
                             onClose: _handleClose,
+                            onLiveSquareTap: () =>
+                                _openLiveSquareSheet(context, controller),
                             onOnlineTap: () => _openAudienceSheet(controller),
                             onOnlineLongPress: () => setState(
                               () => _showRankPanel = !_showRankPanel,
@@ -963,6 +1087,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
               ),
           ],
         ),
+      ),
       ),
     );
   }
