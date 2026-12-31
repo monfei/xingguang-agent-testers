@@ -289,25 +289,31 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                 color: Colors.white,
                 border: Border(top: BorderSide(color: Color(0xFFE8E8EE))),
               ),
-              child: SafeArea(
-                top: false,
-                child: SizedBox(
-                  height: 56,
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < _tabs.length; i++)
-                        Expanded(
-                          child: _TabButton(
-                            key: Key('mainTab_$i'),
-                            spec: _tabs[i],
-                            selected: _index == i,
-                            badge: i == 1
-                                ? _userUnread
-                                : (i == 2 ? _agentUnread : 0),
-                            onTap: () => _select(i),
+              // 底部 tab 固定 56 高：超大字号（200%）下图标+文字会撑破 Column
+              //（OVERFLOWED BOTTOM 黄黑条），这里和顶栏/礼物面板一样把缩放封顶到 1.0。
+              child: MediaQuery.withClampedTextScaling(
+                minScaleFactor: 0.8,
+                maxScaleFactor: 1.0,
+                child: SafeArea(
+                  top: false,
+                  child: SizedBox(
+                    height: 56,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < _tabs.length; i++)
+                          Expanded(
+                            child: _TabButton(
+                              key: Key('mainTab_$i'),
+                              spec: _tabs[i],
+                              selected: _index == i,
+                              badge: i == 1
+                                  ? _userUnread
+                                  : (i == 2 ? _agentUnread : 0),
+                              onTap: () => _select(i),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
