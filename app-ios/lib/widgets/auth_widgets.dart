@@ -122,17 +122,19 @@ class _KeyboardRevealScrollViewState extends State<KeyboardRevealScrollView>
   }
 
   Future<void> _revealBottom() async {
-    if (!mounted || !_controller.hasClients) return;
-    // 等 Scaffold 按键盘高度收缩完成后再滚动。
-    await Future<void>.delayed(const Duration(milliseconds: 120));
-    if (!mounted || !_controller.hasClients) return;
-    final target = _controller.position.maxScrollExtent;
-    if (target <= 0) return;
-    await _controller.animateTo(
-      target,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
-    );
+    // 等 Scaffold 按键盘高度收缩完成后再滚动；慢设备首帧可能还没缩完，380ms 后再复查一次。
+    for (final delay in const [120, 380]) {
+      await Future<void>.delayed(Duration(milliseconds: delay));
+      if (!mounted || !_controller.hasClients) return;
+      final target = _controller.position.maxScrollExtent;
+      if (target <= 0) continue;
+      if ((_controller.position.pixels - target).abs() < 1) continue;
+      await _controller.animateTo(
+        target,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    }
   }
 
   @override
