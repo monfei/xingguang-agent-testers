@@ -16,7 +16,7 @@ class HintBackground extends StatelessWidget {
         ),
       ),
       child: FittedBox(
-        fit: BoxFit.cover,
+        fit: BoxFit.contain,
         // 装饰性的提示图按 360x780 固定画布缩放，不跟随系统字号放大，
         // 否则大字号手机上文字会溢出、盖住顶栏和按钮。
         child: MediaQuery(
