@@ -10,11 +10,13 @@ class RoomUserAvatar extends StatelessWidget {
     required this.avatarPath,
     required this.level,
     this.size = 34,
+    this.showLevel = true,
   });
 
   final String? avatarPath;
   final int level;
   final double size;
+  final bool showLevel;
 
   @override
   Widget build(BuildContext context) {
@@ -36,18 +38,19 @@ class RoomUserAvatar extends StatelessWidget {
                     fallbackAsset: 'assets/room/mysterious_person.png',
                     size: size,
                   ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: waveHeight,
-                    child: CustomPaint(
-                      painter: _RoomAvatarLevelWavePainter(
-                        shownLevel,
-                        scale: size / 34,
+                  if (showLevel)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: waveHeight,
+                      child: CustomPaint(
+                        painter: _RoomAvatarLevelWavePainter(
+                          shownLevel,
+                          scale: size / 34,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
