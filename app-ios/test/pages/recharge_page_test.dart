@@ -208,4 +208,32 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
     },
   );
+
+  testWidgets('non-SVIP sees recharge notice and is blocked with hint', (
+    tester,
+  ) async {
+    final benefits = await _pumpRecharge(tester, isSvip: false);
+    expect(find.byKey(const Key('rechargeSvipNotice')), findsOneWidget);
+    expect(find.text('仅月卡及以上会员可充值，开通会员后可在此充值钻石'), findsOneWidget);
+
+    // 档位充值：提示仅月卡及以上会员可充值，不进入确认页。
+    await tester.tap(find.byKey(const Key('confirmPayButton')));
+    await tester.pump();
+    expect(find.text('仅月卡及以上会员可充值'), findsOneWidget);
+    expect(find.text('已开通免密支付，无需验证密码'), findsNothing);
+
+    // 其他金额：同样被前置拦住，不再走到服务端报别的错。
+    await tester.tap(find.byKey(const Key('rechargePackageCustom')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('rechargeQuick_50')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('rechargeCustomSubmit')));
+    await tester.pump();
+    expect(find.text('仅月卡及以上会员可充值'), findsOneWidget);
+    expect(find.text('已开通免密支付，无需验证密码'), findsNothing);
+    expect(benefits.setDiamondsCalls, isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
 }
