@@ -228,7 +228,7 @@ void main() {
     expect(findAsset('assets/fan_lv/v2/18.png'), findsOneWidget);
     // New anchor pill only shows the fan badge (no extra member icon).
     expect(findAsset('assets/console/member.png'), findsNothing);
-    expect(find.text('2.5万'), findsOneWidget);
+    expect(find.text('3万'), findsOneWidget);
     // Viewer avatars sit in the top-right cluster like Douyin.
     expect(
       findAsset('assets/room/mysterious_person_level_7.png'),
