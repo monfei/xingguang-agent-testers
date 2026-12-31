@@ -55,6 +55,8 @@ class _GiftPanelState extends State<GiftPanel> {
   String _query = '';
   GiftSort _sort = GiftSort.defaultOrder;
   bool _sending = false;
+  String? _lastSendKey;
+  DateTime? _lastSendAt;
   bool _filtersOpen = false;
   int _tier = 0;
   bool _albumOpen = false;
@@ -253,6 +255,17 @@ class _GiftPanelState extends State<GiftPanel> {
     if (_blockedByRequirement(gift)) return;
     final gc = context.read<GiftController>();
     final count = _quantity;
+    // 防手抖/连点重复下单：同一礼物同一数量 300ms 内只接一次
+    // （本地优先发送不阻塞按钮，但避免一次点击被识别成两次扣两份钻石）。
+    final sendKey = '${gift.key}#$count';
+    final now = DateTime.now();
+    if (_lastSendKey == sendKey &&
+        _lastSendAt != null &&
+        now.difference(_lastSendAt!) < const Duration(milliseconds: 300)) {
+      return;
+    }
+    _lastSendKey = sendKey;
+    _lastSendAt = now;
     if (gift.hasVideo) {
       // 点击后立刻收起礼物窗并进入全屏特效，不等待服务器扣钻回执；
       // 回执在后台核对，失败时再撤销特效并提示。
@@ -676,7 +689,7 @@ class _GiftPanelState extends State<GiftPanel> {
                               _HintLine('1.长按礼物图标可赠送1314小心心'),
                               _HintLine('2.更多大特效，向左滑动标签，在<背包>中查看'),
                               _HintLine(
-                                '3.此提示信息可在控制台<11.显示控制>中关闭<提醒>',
+                                '3.可在控制台<11.显示控制>中关闭<提醒>',
                                 color: Color(0xFFFF635A),
                               ),
                             ],
