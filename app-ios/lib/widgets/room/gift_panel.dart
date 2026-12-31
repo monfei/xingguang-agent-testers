@@ -597,8 +597,15 @@ class _GiftPanelState extends State<GiftPanel> {
     final totalHeight = _searching
         ? (media.size.height * 0.42 + 68).clamp(300.0, 420.0)
         : panelHeight;
-    return SizedBox(
-      height: totalHeight,
+    // 面板贴底弹出：额外加上系统导航栏高度，避免最后一行礼物/价格被导航栏裁掉。
+    final navBottom = MediaQuery.viewPaddingOf(context).bottom;
+    // 礼物面板按原版固定尺寸布局：超大字号下格子文字会溢出（OVERFLOWED），
+    // 这里把面板内字号缩放封顶到 1.0。
+    return MediaQuery.withClampedTextScaling(
+      minScaleFactor: 0.8,
+      maxScaleFactor: 1.0,
+      child: SizedBox(
+      height: totalHeight + navBottom,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -623,6 +630,7 @@ class _GiftPanelState extends State<GiftPanel> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
