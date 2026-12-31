@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../models/enums.dart';
 import '../../state/room_controller.dart';
+import '../../state/session_controller.dart';
 import 'console_widgets.dart';
 
 class Section11Display extends StatelessWidget {
@@ -49,6 +51,60 @@ class Section11Display extends StatelessWidget {
     controller.setPkDuration(minutes);
   }
 
+  Future<void> _toggleCart(BuildContext context, bool next) async {
+    if (next) {
+      final isSvip = context.read<SessionController>().isSvipActive;
+      if (!isSvip) {
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: const Color(0xFF1E1D33),
+            title: const Text('开通条件'),
+            content: const Text('月卡及以上会员可开启。'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('知道了'),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+    }
+    controller.setCart(next);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(next ? '已开启小黄车' : '已关闭小黄车'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  Future<void> _toggleCleanScreen(BuildContext context, bool next) async {
+    controller.setCleanScreen(next);
+    if (!next || !context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1D33),
+        title: const Text('清屏提示'),
+        content: const Text(
+          '清屏以后所有内容消失，不要慌，戳屏幕右下角就可以了，此功能主要用于直播间带弹幕信息的录屏。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('知道了'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -81,7 +137,7 @@ class Section11Display extends StatelessWidget {
                 ConsoleChip(
                   label: '清屏',
                   selected: d.cleanScreen,
-                  onTap: () => controller.setCleanScreen(!d.cleanScreen),
+                  onTap: () => _toggleCleanScreen(context, !d.cleanScreen),
                 ),
                 ConsoleChip(
                   label: '福袋',
@@ -97,7 +153,7 @@ class Section11Display extends StatelessWidget {
                 ConsoleChip(
                   label: '小黄车',
                   selected: d.cart,
-                  onTap: () => controller.setCart(!d.cart),
+                  onTap: () => _toggleCart(context, !d.cart),
                 ),
                 ConsoleChip(
                   label: '提醒',
@@ -110,6 +166,13 @@ class Section11Display extends StatelessWidget {
                   selected: d.anonymous,
                   onTap: () => controller.update((s) => s.copyWith(
                       display: s.display.copyWith(anonymous: !d.anonymous))),
+                ),
+                // 原版「我」：显示/隐藏「说点什么」左侧自己的头像（默认关闭）。
+                ConsoleChip(
+                  label: '我',
+                  selected: state.showInputAvatar,
+                  onTap: () => controller.update(
+                      (s) => s.copyWith(showInputAvatar: !s.showInputAvatar)),
                 ),
                 ConsoleChip(
                   label: '进场提示',
@@ -194,13 +257,15 @@ class Section11Display extends StatelessWidget {
                               color: Color(0xFF4DA3FF), fontSize: 13),
                         ),
                       ),
-                      const Flexible(
+                      Flexible(
                         child: Text(
-                          '间隔: 2000-5000ms',
+                          d.danmakuSpeed <= 0
+                              ? '间隔: 不滚动'
+                              : '间隔: 2000-5000ms',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.right,
-                          style: TextStyle(
+                          style: const TextStyle(
                               color: Color(0xFF9AA0C0), fontSize: 12),
                         ),
                       ),
