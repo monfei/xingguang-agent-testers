@@ -46,6 +46,22 @@ class AgentQrCard extends StatelessWidget {
             width: 260,
             height: 260,
             fit: BoxFit.contain,
+            loadingBuilder: (_, child, progress) => progress == null
+                ? child
+                : Container(
+                    width: 260,
+                    height: 260,
+                    color: _pageBg,
+                    alignment: Alignment.center,
+                    child: const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: _accent,
+                      ),
+                    ),
+                  ),
             errorBuilder: (_, _, _) => Container(
               width: 260,
               height: 260,
@@ -168,6 +184,22 @@ class AgentQrCard extends StatelessWidget {
                       width: 180,
                       height: 180,
                       fit: BoxFit.contain,
+                      loadingBuilder: (_, child, progress) => progress == null
+                          ? child
+                          : Container(
+                              width: 180,
+                              height: 180,
+                              color: _pageBg,
+                              alignment: Alignment.center,
+                              child: const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: _accent,
+                                ),
+                              ),
+                            ),
                       errorBuilder: (_, _, _) => _imagePlaceholder(),
                     ),
                   ),
