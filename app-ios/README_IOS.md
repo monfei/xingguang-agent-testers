@@ -1,6 +1,6 @@
 # 极光之恋 iOS 工程说明（给 Mac 打包的人看）
 
-这是「极光之恋」Flutter 客户端源码（版本 1.1.224+325），本目录已包含 ios/ 工程骨架、应用图标、启动图和权限配置，拿到 Mac 上装好环境即可打包。
+这是「极光之恋」Flutter 客户端源码（版本 1.1.225+326），本目录已包含 ios/ 工程骨架、应用图标、启动图和权限配置，拿到 Mac 上装好环境即可打包。
 
 ## 环境要求
 
@@ -20,7 +20,7 @@
 3. 配置签名：用 Xcode 打开 `ios/Runner.xcworkspace`
    - 左侧选 Runner → Signing & Capabilities → Team 选自己的开发者 Team；
    - Bundle Identifier 默认是 `com.xingguangzhilian.live`，如与已有证书冲突或 App Store 被占用，改成自己的（改 `Runner` 三处配置即可）；
-   - 其余不用改：显示名「极光之恋」、版本号自动取 `pubspec.yaml` 的 `1.1.224+325`、仅竖屏、最低 iOS 15.0。
+   - 其余不用改：显示名「极光之恋」、版本号自动取 `pubspec.yaml` 的 `1.1.225+326`、仅竖屏、最低 iOS 15.0。
 4. 打包（二选一）：
    ```
    # A. 直接出 ipa（签名后），产物在 build/ios/ipa/
