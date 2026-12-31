@@ -88,17 +88,25 @@ class _RechargePageState extends State<RechargePage> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// 充值前置条件：仅月卡及以上会员（isSvipActive）可充值。
+  /// 档位/其他金额/支付方式各入口统一走这里，避免有的入口漏校验后
+  /// 走到服务端才报「仅 SVIP 会员可修改钻石余额」。
+  bool _canRecharge() {
+    final isSvip = context.read<SessionController>().isSvipActive;
+    if (!isSvip) {
+      _snack('仅月卡及以上会员可充值');
+      return false;
+    }
+    return true;
+  }
+
   Future<void> _confirmPay() async {
     final yuan = _yuan;
     if (yuan == null) {
       _snack('最低可充1元');
       return;
     }
-    final isSvip = context.read<SessionController>().isSvipActive;
-    if (!isSvip) {
-      _snack('仅月卡及以上会员可充值');
-      return;
-    }
+    if (!_canRecharge()) return;
     _openConfirm(yuan, returnTo: _RechargeStage.main);
   }
 
@@ -137,6 +145,7 @@ class _RechargePageState extends State<RechargePage> {
       _snack('最低可充1元');
       return;
     }
+    if (!_canRecharge()) return;
     _openConfirm(yuan, returnTo: _RechargeStage.custom);
   }
 
@@ -353,6 +362,32 @@ class _RechargePageState extends State<RechargePage> {
                     fontWeight: FontWeight.w400,
                   ),
                 ),
+                if (!context.read<SessionController>().isSvipActive) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    key: const Key('rechargeSvipNotice'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF4E5),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.info_outline, size: 15, color: _orange),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '仅月卡及以上会员可充值，开通会员后可在此充值钻石',
+                            style: TextStyle(color: _orange, fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 _packageRow(0),
                 const SizedBox(height: 8),
@@ -601,10 +636,13 @@ class _RechargePageState extends State<RechargePage> {
                                   setState(() => _selectedMethodIndex = i),
                               onClose: () =>
                                   setState(() => _stage = _RechargeStage.main),
-                              onPay: () => _openConfirm(
-                                yuan ?? 20,
-                                returnTo: _RechargeStage.main,
-                              ),
+                              onPay: () {
+                                if (!_canRecharge()) return;
+                                _openConfirm(
+                                  yuan ?? 20,
+                                  returnTo: _RechargeStage.main,
+                                );
+                              },
                             ),
                           if (_stage == _RechargeStage.confirm ||
                               _stage == _RechargeStage.paying)
