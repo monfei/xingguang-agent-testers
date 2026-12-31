@@ -801,9 +801,11 @@ class PersonalCenterPage extends StatelessWidget {
                               fontSize: 11,
                             ),
                           ),
-                        const Text(
-                          '续费或升级会员（在当前到期时间基础上延长）',
-                          style: TextStyle(
+                        Text(
+                          isSvip
+                              ? '续费或升级会员（在当前到期时间基础上延长）'
+                              : '开通会员享受专属功能',
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 10,
                           ),
