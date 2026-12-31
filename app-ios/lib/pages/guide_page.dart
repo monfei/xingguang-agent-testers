@@ -32,7 +32,12 @@ class _GuidePageState extends State<GuidePage> {
             );
           }
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              16 + MediaQuery.paddingOf(context).bottom,
+            ),
             child: _GuideMarkdown(source: snapshot.data ?? ''),
           );
         },
