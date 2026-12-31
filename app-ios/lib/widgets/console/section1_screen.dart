@@ -766,6 +766,7 @@ class _CaptureInputState extends State<_CaptureInput> {
                 ),
               ),
               IconButton(
+                tooltip: '清除',
                 icon: const Icon(Icons.close, color: Colors.white70, size: 18),
                 onPressed: () {
                   _text.clear();
