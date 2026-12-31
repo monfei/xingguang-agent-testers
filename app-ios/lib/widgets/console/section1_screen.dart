@@ -208,7 +208,14 @@ class _Section1ScreenState extends State<Section1Screen> {
 
   void _toggleMultiMode() {
     if (_capturing || _multiParsing) return;
-    setState(() => _multiMode = !_multiMode);
+    setState(() {
+      _multiMode = !_multiMode;
+      if (!_multiMode) {
+        // 收起时清掉上一次多直播解析的逐条状态和校验提示，避免残留在控制台顶部。
+        _captureStatus = null;
+        _multiStatuses = List.filled(5, '');
+      }
+    });
   }
 
   void _setMultiStatus(int index, String status) {
