@@ -80,12 +80,10 @@ List<CustomDanmaku> parseCustomDanmaku(String input) {
   final lines = input.split(RegExp(r'\r?\n'));
   final result = <CustomDanmaku>[];
   for (var i = 0; i < lines.length; i++) {
-    final raw = lines[i].trim();
+    // 中文输入法常把 @ 打成全角 ＠：自动归一化成半角再解析，不再报错拒绝。
+    final raw = lines[i].trim().replaceAll('＠', '@');
     if (raw.isEmpty) continue;
     final lineNo = i + 1;
-    if (raw.contains('＠')) {
-      throw CustomDanmakuParseException(lineNo, '请使用英文符号 @ 分隔');
-    }
     final parts = raw.split('@');
     if (parts.length < 6) {
       throw CustomDanmakuParseException(
