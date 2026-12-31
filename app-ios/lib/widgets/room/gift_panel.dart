@@ -55,7 +55,6 @@ class _GiftPanelState extends State<GiftPanel> {
   String _query = '';
   GiftSort _sort = GiftSort.defaultOrder;
   bool _sending = false;
-  bool _hintVisible = true;
   bool _filtersOpen = false;
   int _tier = 0;
   bool _albumOpen = false;
@@ -195,7 +194,6 @@ class _GiftPanelState extends State<GiftPanel> {
       final prefs = await SharedPreferences.getInstance();
       if (!mounted) return;
       setState(() {
-        _hintVisible = prefs.getBool('gift_hint_visible') ?? true;
         _pinFirst = prefs.getBool('gift_common_first') ?? false;
         _fanJoined = prefs.getBool(clubKey) ?? false;
       });
@@ -568,6 +566,8 @@ class _GiftPanelState extends State<GiftPanel> {
   Widget build(BuildContext context) {
     final gc = context.watch<GiftController>();
     final session = context.watch<SessionController>();
+    // 控制台「11. 显示控制 → 提醒」直接控制礼物面板顶部提示气泡是否显示。
+    context.watch<RoomController>();
     final catalog = gc.catalog;
     final media = MediaQuery.of(context);
     // 原版深色面板高度约为屏幕的 45%，顶部 68 的提示气泡/宝箱区浮在面板上方。
@@ -636,8 +636,12 @@ class _GiftPanelState extends State<GiftPanel> {
   }
 
   void _hideHint() {
-    setState(() => _hintVisible = false);
-    _setPrefBool('gift_hint_visible', false);
+    final rc = context.read<RoomController>();
+    if (rc.state.display.reminder) {
+      rc.update(
+        (s) => s.copyWith(display: s.display.copyWith(reminder: false)),
+      );
+    }
   }
 
   Widget _buildGiftHead() {
@@ -648,7 +652,7 @@ class _GiftPanelState extends State<GiftPanel> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (_hintVisible)
+            if (context.read<RoomController>().state.display.reminder)
               Expanded(
                 child: Align(
                   alignment: Alignment.bottomLeft,
