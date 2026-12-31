@@ -1388,6 +1388,23 @@ class _AgentPageState extends State<AgentPage> {
                         width: 250,
                         height: 250,
                         fit: BoxFit.contain,
+                        loadingBuilder: (_, child, progress) =>
+                            progress == null
+                            ? child
+                            : Container(
+                                width: 250,
+                                height: 250,
+                                color: _pageBg,
+                                alignment: Alignment.center,
+                                child: const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: _accent,
+                                  ),
+                                ),
+                              ),
                         errorBuilder: (_, _, _) => Container(
                           width: 250,
                           height: 250,
@@ -1415,6 +1432,23 @@ class _AgentPageState extends State<AgentPage> {
                     width: 180,
                     height: 180,
                     fit: BoxFit.contain,
+                    loadingBuilder: (_, child, progress) =>
+                        progress == null
+                        ? child
+                        : Container(
+                            width: 180,
+                            height: 180,
+                            color: _pageBg,
+                            alignment: Alignment.center,
+                            child: const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: _accent,
+                              ),
+                            ),
+                          ),
                     errorBuilder: (_, _, _) => Container(
                       width: 180,
                       height: 180,
