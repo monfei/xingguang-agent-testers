@@ -139,7 +139,7 @@ class _Section1ScreenState extends State<Section1Screen> {
     unawaited(
       CaptureLogService.instance.log(
         hasStream ? 'parse_ok' : 'parse_no_stream',
-        hasStream ? '解析成功' : '解析成功但未返回直播画面地址',
+        hasStream ? '解析成功' : '未返回直播画面地址',
         level: hasStream ? 'info' : 'warn',
         input: input,
         detail: {
@@ -273,7 +273,7 @@ class _Section1ScreenState extends State<Section1Screen> {
             i,
             hasStream
                 ? '已解析 · ${room.nickname.isNotEmpty ? room.nickname : '直播间 ${i + 1}'}'
-                : '已解析 · 未获取到直播画面，请确认主播正在开播',
+                : '未获取到直播画面 · 请确认主播正在开播',
           );
         } on ApiException catch (e) {
           _logParseError(
@@ -306,7 +306,7 @@ class _Section1ScreenState extends State<Section1Screen> {
         setState(
           () => _captureStatus = anyStream
               ? '直播间 1/${rooms.length} · 正在加载直播画面…'
-              : '已解析直播间，但未获取到直播画面地址，请确认主播正在开播',
+              : '未获取到直播画面地址，请确认主播正在开播',
         );
       }
     } finally {
@@ -468,12 +468,14 @@ class _Section1ScreenState extends State<Section1Screen> {
         setState(
           () => _captureStatus = hasStream
               ? '采集完成$remaining'
-              : '解析成功，但未获取到直播画面地址，请确认主播正在开播',
+              : '未获取到直播画面地址，请确认主播正在开播',
         );
       }
       showConsoleSnack(
         context,
-        hasStream ? '采集完成$remaining' : '已解析直播间，但未获取到直播画面地址',
+        hasStream
+            ? '采集完成$remaining'
+            : '未获取到直播画面地址，请确认主播正在开播',
       );
     } on ApiException catch (e) {
       _logParseError(
