@@ -678,16 +678,20 @@ class _GiftPanelState extends State<GiftPanel> {
                             ],
                           ),
                         ),
-                        GestureDetector(
-                          key: const Key('giftHintClose'),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _hideHint,
-                          child: const Padding(
-                            padding: EdgeInsets.only(left: 6, right: 2),
-                            child: Icon(
-                              Icons.close,
-                              size: 14,
-                              color: Colors.white70,
+                        Semantics(
+                          button: true,
+                          label: '关闭提示',
+                          child: GestureDetector(
+                            key: const Key('giftHintClose'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _hideHint,
+                            child: const Padding(
+                              padding: EdgeInsets.fromLTRB(8, 6, 6, 8),
+                              child: Icon(
+                                Icons.close,
+                                size: 16,
+                                color: Colors.white70,
+                              ),
                             ),
                           ),
                         ),
