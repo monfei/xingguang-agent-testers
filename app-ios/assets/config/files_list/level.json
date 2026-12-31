@@ -1,0 +1,47 @@
+[
+    {
+        "img": "云上巡礼.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "c867ac8750167347a1d367be5ae3c5ea",
+            "size": 1429165,
+            "updatedAt": "2026-02-08T05:55:46.274Z"
+        }
+    },
+    {
+        "img": "欢乐源泉.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "7fd71aa72651956b1a12a594627483cd",
+            "size": 1305291,
+            "updatedAt": "2026-02-08T05:55:46.219Z"
+        }
+    },
+    {
+        "img": "荣誉之匙.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "715c76a2a943bf3b5e6c1b189bd76414",
+            "size": 965094,
+            "updatedAt": "2026-02-08T05:55:45.929Z"
+        }
+    },
+    {
+        "img": "荣誉流星.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "b1cb325081596dfcc8236932fada31c0",
+            "size": 2635124,
+            "updatedAt": "2026-02-08T05:55:46.009Z"
+        }
+    },
+    {
+        "img": "造梦工厂.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "4d25e9372973d4fad03e98cb4455346e",
+            "size": 2234567,
+            "updatedAt": "2026-02-08T05:55:46.433Z"
+        }
+    }
+]

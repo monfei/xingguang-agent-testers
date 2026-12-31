@@ -1,0 +1,87 @@
+[
+  {
+    "img": "一束烟花.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "9f0e0f7a2cf26584e25984de9ad3573e",
+      "size": 1710299,
+      "updatedAt": "2026-12-28T05:58:09.248Z"
+    }
+  },
+  {
+    "img": "你好2027.png",
+    "hasVideo": false
+  },
+  {
+    "img": "天问苍穹.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "e4b8dceef453e97507831d443a8510d3",
+      "size": 7074074,
+      "updatedAt": "2026-12-28T05:58:08.225Z"
+    }
+  },
+  {
+    "img": "新年心愿.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "552f65836b4d0d38b6afcf5df771d96e",
+      "size": 1639512,
+      "updatedAt": "2026-12-28T05:58:08.456Z"
+    }
+  },
+  {
+    "img": "无尽光年.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "1ad2d698d7caa1a40a221b74c7f6d05c",
+      "size": 5362816,
+      "updatedAt": "2026-12-28T05:58:08.114Z"
+    }
+  },
+  {
+    "img": "欢聚跨年夜.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "07fd1f8a16277f1354f5afd6ecf16e79",
+      "size": 6319486,
+      "updatedAt": "2026-12-28T05:58:11.425Z"
+    }
+  },
+  {
+    "img": "浪漫永恒.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "3cdac6c3a4dbe30195d571c2469dd3ec",
+      "size": 2498412,
+      "updatedAt": "2026-12-28T05:58:11.301Z"
+    }
+  },
+  {
+    "img": "烟火星辰.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "025591f046fc1c45ea0ac98baeaafd19",
+      "size": 522030,
+      "updatedAt": "2026-12-28T05:58:08.456Z"
+    }
+  },
+  {
+    "img": "花火誓约.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "b05d0df88b121b2bc9a59a2585f9b80c",
+      "size": 4578406,
+      "updatedAt": "2026-12-28T05:58:10.115Z"
+    }
+  },
+  {
+    "img": "陪你跨年.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "24a546b2efea194f793007984a53b7cb",
+      "size": 2640149,
+      "updatedAt": "2026-12-28T05:58:11.863Z"
+    }
+  }
+]

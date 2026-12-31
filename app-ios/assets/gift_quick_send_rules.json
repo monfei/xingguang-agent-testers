@@ -1,0 +1,77 @@
+{
+  "giftConfig": [
+    {
+      "giftNames": ["小心心", "人气票", "抖音", "玫瑰", "你最好看", "大啤酒", "棒棒糖", "鲜花", "加油鸭"],
+      "sendRule": [
+        {"count": 10, "desc": "完美"},
+        {"count": 66, "desc": "6的起飞"},
+        {"count": 188, "desc": "要抱抱"},
+        {"count": 520, "desc": "为爱应援"},
+        {"count": 999, "desc": "钟爱于你"},
+        {"count": 1314, "desc": "Dou是你"}
+      ]
+    },
+    {
+      "giftNames": ["跑车"],
+      "sendRule": [
+        {"count": 6, "desc": "太牛了"},
+        {"count": 10, "desc": "完美"}
+      ]
+    },
+    {
+      "giftNames": ["薰衣草庄园"],
+      "sendRule": [
+        {"count": 2, "desc": "好事成双"},
+        {"count": 8, "desc": "真棒"}
+      ]
+    },
+    {
+      "giftNames": ["为爱起航", "情定三生", "真爱永恒", "摩天大厦", "云霄大厦"],
+      "sendRule": [
+        {"count": 2, "desc": "好事成双"}
+      ]
+    },
+    {
+      "giftNames": ["星际玫瑰", "月下瀑布", "天空之境", "火龙爆发"],
+      "sendRule": [
+        {"count": 2, "desc": "好事成双"},
+        {"count": 2, "desc": "太酷了"}
+      ]
+    },
+    {
+      "giftNames": ["送你花花", "爱你哟"],
+      "sendRule": [
+        {"count": 10, "desc": "完美"},
+        {"count": 66, "desc": "6的起飞"},
+        {"count": 188, "desc": "要抱抱"},
+        {"count": 520, "desc": "为爱应援"}
+      ]
+    }
+  ],
+  "diamondRule": [
+    {
+      "range": "大于等于99钻，小于等于399钻",
+      "sendRule": [
+        {"count": 10, "desc": "完美"},
+        {"count": 20, "desc": "情有独钟"},
+        {"count": 66, "desc": "6的起飞"}
+      ]
+    },
+    {
+      "range": "大于等于466钻，小于1200钻",
+      "sendRule": [
+        {"count": 6, "desc": "太牛了"},
+        {"count": 10, "desc": "完美"},
+        {"count": 18, "desc": "中意你"}
+      ]
+    },
+    {
+      "range": "大于等于1588钻，小于3300钻",
+      "sendRule": [
+        {"count": 2, "desc": "好事成双"},
+        {"count": 8, "desc": "真棒"},
+        {"count": 10, "desc": "完美"}
+      ]
+    }
+  ]
+}

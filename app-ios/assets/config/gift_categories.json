@@ -1,0 +1,82 @@
+{
+  "version": "1.0.10",
+  "categories": [
+    {
+      "id": "common",
+      "name": "常用",
+      "directory": "common",
+      "visible": true,
+      "order": 1
+    },
+    {
+      "id": "recommend",
+      "name": "推荐",
+      "directory": "tuijian",
+      "visible": true,
+      "order": 2
+    },
+    {
+      "id": "horse_year",
+      "name": "跨年",
+      "directory": "update",
+      "visible": true,
+      "order": 3
+    },
+    {
+      "id": "exhibition",
+      "name": "展馆",
+      "directory": "exhibition",
+      "visible": true,
+      "order": 4
+    },
+    {
+      "id": "wanxiang",
+      "name": "万象",
+      "directory": "wanxiang",
+      "visible": true,
+      "order": 5
+    },
+    {
+      "id": "discover",
+      "name": "发现",
+      "directory": "discover",
+      "visible": true,
+      "order": 6
+    },
+    {
+      "id": "play",
+      "name": "玩法",
+      "directory": "gameplay",
+      "visible": true,
+      "order": 7
+    },
+    {
+      "id": "fanclub",
+      "name": "粉丝团",
+      "directory": "fensituan",
+      "visible": true,
+      "order": 8
+    },
+    {
+      "id": "level",
+      "name": "等级",
+      "directory": "level",
+      "visible": true,
+      "order": 9
+    },
+    {
+      "id": "backpack",
+      "name": "背包",
+      "directory": "backpack",
+      "visible": true,
+      "order": 10
+    },
+    {
+      "id": "mystery",
+      "name": "神秘",
+      "directory": "shenmi",
+      "visible": false,
+      "order": 11
+    }
+  ]
+}

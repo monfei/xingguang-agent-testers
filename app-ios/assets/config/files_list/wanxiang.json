@@ -1,0 +1,110 @@
+[
+    {
+        "img": "永恒之钻.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "cc3ed46bcef810e5dce58e4b4714a05a",
+            "size": 12601312,
+            "updatedAt": "2026-07-08T04:06:38.619Z"
+        }
+    },
+    {
+        "img": "绮梦晶履.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "5f0a9ee1dd45d52bfd4eccedf567b5d2",
+            "size": 5303309,
+            "updatedAt": "2026-02-25T16:10:41.548Z"
+        }
+    },
+    {
+        "img": "鎏金玫瑰.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "742899734b016407a83ac8ca6461e99c",
+            "size": 11083919,
+            "updatedAt": "2026-07-08T04:06:38.485Z"
+        }
+    },
+    {
+        "img": "钻石兔兔.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "4281f2c74a5be91b75c20e33274a7640",
+            "size": 1448727,
+            "updatedAt": "2026-02-26T02:38:03.448Z"
+        }
+    },
+    {
+        "img": "钻石嘉年华.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "4b555cf76336b79872bcdbae09c061ae",
+            "size": 4923396,
+            "updatedAt": "2026-01-09T02:55:21.868Z"
+        }
+    },
+    {
+        "img": "钻石火箭.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "a9dfa88fef3f289170542585e7d51884",
+            "size": 2580370,
+            "updatedAt": "2026-01-09T02:55:20.011Z"
+        }
+    },
+    {
+        "img": "钻石热气球.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "c63107a628118b89547b29287e0cd293",
+            "size": 1177339,
+            "updatedAt": "2026-01-09T02:55:22.327Z"
+        }
+    },
+    {
+        "img": "钻石秘境.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "86f9ff52790010b3b7b533a59bb7f13b",
+            "size": 5050880,
+            "updatedAt": "2026-01-09T02:55:22.121Z"
+        }
+    },
+    {
+        "img": "钻石跑车.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "4d192a88e0b813702e931c8b6606652d",
+            "size": 1814229,
+            "updatedAt": "2026-03-08T10:22:13.079Z"
+        }
+    },
+    {
+        "img": "钻石邮轮.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "fe6c6028ffe1f8657251586c08f0766b",
+            "size": 1871284,
+            "updatedAt": "2026-01-09T02:55:23.049Z"
+        }
+    },
+    {
+        "img": "钻石飞机.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "bdc63f8335c23e20f6d607e659b5c953",
+            "size": 1703490,
+            "updatedAt": "2026-01-09T02:55:18.959Z"
+        }
+    },
+    {
+        "img": "钻石飞艇.png",
+        "hasVideo": true,
+        "videoMeta": {
+            "md5": "e9bdf1af81e42b0822ccfb870bf2e739",
+            "size": 5136655,
+            "updatedAt": "2026-01-09T02:55:20.140Z"
+        }
+    }
+]

@@ -1,0 +1,61 @@
+[
+  {
+    "img": "一直陪伴你.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "0e32ecd2ee890e71ddf1e9541dc06309",
+      "size": 162956,
+      "updatedAt": "2026-01-28T08:05:32.135Z"
+    }
+  },
+  {
+    "img": "为你闪耀.png",
+    "hasVideo": false
+  },
+  {
+    "img": "人气票.png",
+    "hasVideo": false
+  },
+  {
+    "img": "动次打次.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "72a5b40da3ca26a271bf389b125e4ecc",
+      "size": 263642,
+      "updatedAt": "2026-01-28T08:05:32.121Z"
+    }
+  },
+  {
+    "img": "宇宙之心 .png",
+    "hasVideo": true,
+    "price": 18888,
+    "diamond_count": 18888,
+    "diamondCount": 18888
+  },
+  {
+    "img": "宇宙之心.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "d8153cc124aa8bf82f2932dd04688d87",
+      "size": 2278785,
+      "updatedAt": "2026-01-28T08:05:32.619Z"
+    }
+  },
+  {
+    "img": "星光闪耀.png",
+    "hasVideo": false
+  },
+  {
+    "img": "粉丝团灯牌.png",
+    "hasVideo": false
+  },
+  {
+    "img": "宇宙之心（银河紫）.png",
+    "hasVideo": true,
+    "videoMeta": {
+      "md5": "091ee62d1c4d58c7a3e28bf54c97458f",
+      "size": 2655204,
+      "updatedAt": "2026-01-28T08:05:32.603Z"
+    }
+  }
+]

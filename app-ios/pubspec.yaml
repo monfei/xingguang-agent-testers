@@ -1,0 +1,83 @@
+name: xingguangzhilian
+description: "极光之恋 App（重建版）"
+publish_to: 'none'
+version: 1.1.221+322
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.2
+  shared_preferences: ^2.3.3
+  image_picker: ^1.1.2
+  video_player: ^2.9.2
+  http: ^1.2.2
+  path_provider: ^2.1.5
+  package_info_plus: ^8.1.2
+  web_socket_channel: ^3.0.1
+  qr_flutter: ^4.1.0
+  web: ^1.1.2
+
+dependency_overrides:
+  # 本地定制 video_player_android：ExoPlayer 开启解码器回退
+  # (DefaultRenderersFactory.setEnableDecoderFallback(true))，硬件解码失败自动换软件解码。
+  video_player_android:
+    path: third_party/video_player_android
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  shaders:
+    - shaders/gift.frag
+
+  assets:
+    # 与原版 v1.1.60 APK 相同的资源目录结构（礼物图标/视频走服务器，不内置）
+    - assets/android/
+    - assets/cat73/
+    - assets/chat71/
+    - assets/config/
+    - assets/config/files_list/
+    - assets/console/
+    - assets/avatar_frames/
+    - assets/avatar_photos/
+    - assets/botavatar/avatars/
+    - assets/fan_lv/v1/
+    - assets/fan_lv/v2/
+    - assets/fanlevel/
+    - assets/recharge/
+    - assets/danmaku/
+    - assets/danmaku/level/
+    - assets/hall/
+    - assets/native/
+    - assets/pk75/
+    - assets/pk76/
+    - assets/emoji/
+    - assets/room/
+    - assets/videos/
+    - assets/agreement.txt
+    - assets/gift-update-background.png
+    - assets/gift_icon_files.json
+    - assets/gift_quick_send_rules.json
+    - assets/guide.md
+    - assets/treasure_chest.png
+
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/android/Roboto-Regular.ttf
+          weight: 400
+        - asset: assets/android/Roboto-Bold.ttf
+          weight: 700
+    # 网页端中文回退字体（只含常用字，约 1.7MB，远小于远程 Noto 分片等待）。
+    # NC / mg / SuccessSponsorship 字体在代码中未使用，不再放进首屏字体清单。
+    - family: Noto Sans CJK SC
+      fonts:
+        - asset: assets/android/NotoSansCJKsc-Startup.ttf
