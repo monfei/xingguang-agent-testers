@@ -15,6 +15,10 @@ class Section12CustomDanmaku extends StatefulWidget {
 
 class _Section12CustomDanmakuState extends State<Section12CustomDanmaku> {
   late final TextEditingController _text;
+  // 保存/校验结果同时显示在按钮下方（内嵌），键盘弹起时 snakbar 常被遮挡，
+  // 内嵌状态不依赖 snackbar 位置，保证一定能看到结果。
+  String? _status;
+  bool _statusError = false;
 
   @override
   void initState() {
@@ -36,15 +40,25 @@ class _Section12CustomDanmakuState extends State<Section12CustomDanmaku> {
   void _save() {
     final error = widget.controller.saveCustomDanmaku(_text.text);
     if (error != null) {
-      showConsoleSnack(context, '第 ${error.line} 行：${error.message}');
+      final message = '第 ${error.line} 行：${error.message}';
+      setState(() {
+        _status = message;
+        _statusError = true;
+      });
     } else {
-      showConsoleSnack(context, '已启用自定义弹幕');
+      setState(() {
+        _status = '已启用自定义弹幕';
+        _statusError = false;
+      });
     }
   }
 
   void _restore() {
     widget.controller.restoreCustomDanmaku();
-    showConsoleSnack(context, '已恢复默认弹幕');
+    setState(() {
+      _status = '已恢复默认弹幕';
+      _statusError = false;
+    });
   }
 
   @override
@@ -135,6 +149,20 @@ class _Section12CustomDanmakuState extends State<Section12CustomDanmaku> {
             ),
           ],
         ),
+        if (_status != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              _status!,
+              key: const Key('customDanmakuStatus'),
+              style: TextStyle(
+                color: _statusError
+                    ? const Color(0xFFFF6B81)
+                    : const Color(0xFF6FE39A),
+                fontSize: 12,
+              ),
+            ),
+          ),
       ],
     );
   }
