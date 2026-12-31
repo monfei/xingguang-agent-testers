@@ -18,6 +18,7 @@ class BottomBar extends StatelessWidget {
     this.avatarPath,
     this.level = 0,
     this.showInputAvatar = true,
+    this.hideAvatarLevel = false,
     this.heartComboDeadline,
     this.onAvatarTap,
     this.onAiTap,
@@ -35,9 +36,12 @@ class BottomBar extends StatelessWidget {
   /// 当前用户等级（显示在左下角头像底部的紫色弧形等级徽标里）。
   final int level;
 
-  /// 是否显示输入框左侧头像（「我的信息 → 显示头像」开关，默认开）；
-  /// 关闭时隐藏头像，输入胶囊左移占满（对齐抖音）。
+  /// 是否显示输入框左侧头像（控制台「我」/「我的信息 → 显示头像」开关，默认关）；
+  /// 关闭时隐藏头像，输入胶囊左移占满（对齐抖音/原版 1.1.55 的「我」开关默认关闭）。
   final bool showInputAvatar;
+
+  /// 控制台「11. 显示控制 → 头像隐藏」：只隐藏左下角头像上的等级徽标，头像本身保留。
+  final bool hideAvatarLevel;
 
   /// 送小心心后的连击倒计时（在底部爱心按钮外圈显示红色进度环）。
   final DateTime? heartComboDeadline;
@@ -59,6 +63,7 @@ class BottomBar extends StatelessWidget {
           _AvatarLevelButton(
             avatarPath: avatarPath,
             level: level,
+            showLevel: !hideAvatarLevel,
             onTap: onAvatarTap,
           ),
           const SizedBox(width: 10),
@@ -160,6 +165,7 @@ class _AvatarLevelButton extends StatelessWidget {
   const _AvatarLevelButton({
     required this.avatarPath,
     required this.level,
+    this.showLevel = true,
     this.onTap,
   });
 
@@ -167,6 +173,7 @@ class _AvatarLevelButton extends StatelessWidget {
 
   final String? avatarPath;
   final int level;
+  final bool showLevel;
   final VoidCallback? onTap;
 
   @override
@@ -175,7 +182,12 @@ class _AvatarLevelButton extends StatelessWidget {
       key: const Key('inputAvatarButton'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: RoomUserAvatar(avatarPath: avatarPath, level: level, size: size),
+      child: RoomUserAvatar(
+        avatarPath: avatarPath,
+        level: level,
+        size: size,
+        showLevel: showLevel,
+      ),
     );
   }
 }
