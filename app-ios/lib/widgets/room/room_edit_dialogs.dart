@@ -105,8 +105,11 @@ Future<void> showAnchorInfoDialog(
               key: const Key('anchorInfoLikesField'),
               controller: likesCtrl,
               keyboardType: TextInputType.number,
+              maxLength: 9,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: _fieldDecoration('本场点赞').copyWith(
+                counterText: '',
                 labelText: '本场点赞',
                 labelStyle: const TextStyle(
                   color: Colors.white54,
