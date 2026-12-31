@@ -73,7 +73,7 @@ class BottomBar extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(left: 10),
+          padding: const EdgeInsets.only(left: 2),
           child: _HeartComboIcon(
             key: const Key('heartSendButton'),
             deadline: heartComboDeadline,
@@ -81,18 +81,19 @@ class BottomBar extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(left: 10),
+          padding: const EdgeInsets.only(left: 2),
           child: _GiftActionImage(
             key: const Key('giftEntryButton'),
             onTap: onGiftTap,
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(left: 10),
+          padding: const EdgeInsets.only(left: 2),
           child: _ActionImage(
             key: const Key('consoleButton'),
             asset: 'assets/room/qa04.png',
             fallbackIcon: Icons.share,
+            semanticLabel: '控制台',
             onTap: onConsoleTap,
           ),
         ),
@@ -141,10 +142,15 @@ class _GiftActionImage extends StatelessWidget {
       ),
     );
     if (onTap == null) return child;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: child,
+    // 视觉 40dp 不变，外扩 4dp 让点按区域达到 48dp，并给图标加无障碍名称。
+    return Semantics(
+      button: true,
+      label: '礼物',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(padding: const EdgeInsets.all(4), child: child),
+      ),
     );
   }
 }
@@ -354,10 +360,14 @@ class _HeartComboIconState extends State<_HeartComboIcon>
       ),
     );
     if (widget.onTap == null) return child;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.onTap,
-      child: child,
+    return Semantics(
+      button: true,
+      label: '点赞送小心心',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: Padding(padding: const EdgeInsets.all(4), child: child),
+      ),
     );
   }
 }
@@ -395,6 +405,7 @@ class _ActionImage extends StatelessWidget {
     super.key,
     required this.asset,
     required this.fallbackIcon,
+    this.semanticLabel,
     this.onTap,
   });
 
@@ -402,6 +413,7 @@ class _ActionImage extends StatelessWidget {
 
   final String asset;
   final IconData fallbackIcon;
+  final String? semanticLabel;
   final VoidCallback? onTap;
 
   @override
@@ -415,10 +427,14 @@ class _ActionImage extends StatelessWidget {
           Icon(fallbackIcon, color: Colors.white, size: 30),
     );
     if (onTap == null) return child;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: child,
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(padding: const EdgeInsets.all(4), child: child),
+      ),
     );
   }
 }
