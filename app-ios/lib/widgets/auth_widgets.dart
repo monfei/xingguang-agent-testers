@@ -63,12 +63,18 @@ class GradientActionButton extends StatelessWidget {
                 child: CircularProgressIndicator(
                     strokeWidth: 2.4, color: Colors.white),
               )
-            : Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
+            : Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
       ),
