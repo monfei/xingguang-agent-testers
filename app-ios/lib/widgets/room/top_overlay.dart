@@ -20,6 +20,7 @@ class TopOverlay extends StatelessWidget {
     this.onAnchorAvatarTap,
     this.onAnchorInfoTap,
     this.onViewerTap,
+    this.onLiveSquareTap,
   });
 
   final RoomState state;
@@ -29,6 +30,7 @@ class TopOverlay extends StatelessWidget {
   final VoidCallback? onAnchorAvatarTap;
   final VoidCallback? onAnchorInfoTap;
   final ValueChanged<int>? onViewerTap;
+  final VoidCallback? onLiveSquareTap;
 
   static const Color _panelRgb = Color.fromRGBO(36, 39, 55, 1);
 
@@ -93,7 +95,12 @@ class TopOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewers = state.viewers;
-    return Column(
+    // 顶栏按 1.1.55 固定尺寸布局：大字号下（1.15x+）文字会挤爆胶囊/横幅并互相重叠，
+    // 这里把字号缩放封顶到 1.0（与提示背景图一致的策略）。
+    return MediaQuery.withClampedTextScaling(
+      minScaleFactor: 0.8,
+      maxScaleFactor: 1.0,
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 对齐抖音：整块顶栏整体下移（实测抖音主播胶囊/小时榜/直播广场更低）。
@@ -155,7 +162,13 @@ class TopOverlay extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        const Row(children: [_RankPill(), Spacer(), _LiveSquarePill()]),
+        Row(
+          children: [
+            const _RankPill(),
+            const Spacer(),
+            _LiveSquarePill(onTap: onLiveSquareTap),
+          ],
+        ),
         const SizedBox(height: 14),
         Align(
           alignment: Alignment.centerRight,
@@ -200,6 +213,7 @@ class TopOverlay extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }
@@ -486,11 +500,13 @@ class _RankPillState extends State<_RankPill> {
 }
 
 class _LiveSquarePill extends StatelessWidget {
-  const _LiveSquarePill();
+  const _LiveSquarePill({this.onTap});
+
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final pill = Container(
       height: 22,
       padding: const EdgeInsets.fromLTRB(12, 0, 3, 0),
       decoration: BoxDecoration(
@@ -512,6 +528,17 @@ class _LiveSquarePill extends StatelessWidget {
           SizedBox(width: 2),
           Icon(Icons.arrow_forward_ios, color: Colors.white, size: 10),
         ],
+      ),
+    );
+    if (onTap == null) return pill;
+    return Semantics(
+      button: true,
+      label: '直播广场',
+      child: GestureDetector(
+        key: const Key('liveSquarePill'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: pill,
       ),
     );
   }
