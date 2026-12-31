@@ -637,7 +637,8 @@ class _LiveRoomPageState extends State<LiveRoomPage>
       builder: (sheetContext) {
         return SafeArea(
           top: false,
-          child: Padding(
+          child: SingleChildScrollView(
+            child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -734,6 +735,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                 ),
               ],
             ),
+          ),
           ),
         );
       },
