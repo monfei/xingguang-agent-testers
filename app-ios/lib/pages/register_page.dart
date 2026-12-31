@@ -103,6 +103,7 @@ class _RegisterPageState extends State<RegisterPage> {
           child: TextField(
             key: const Key('registerPasswordField'),
             controller: _password,
+            keyboardType: TextInputType.visiblePassword,
             obscureText: _obscure,
             maxLength: 64,
             textInputAction: TextInputAction.next,
@@ -129,6 +130,7 @@ class _RegisterPageState extends State<RegisterPage> {
           child: TextField(
             key: const Key('registerConfirmField'),
             controller: _confirm,
+            keyboardType: TextInputType.visiblePassword,
             obscureText: _obscure,
             maxLength: 64,
             textInputAction: TextInputAction.next,
