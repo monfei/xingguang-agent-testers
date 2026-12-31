@@ -123,7 +123,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
 
-    // 点击输入框前面头像 → 我的信息（账号名 + 头像）。
+    // 点击输入框前面头像 → 我的信息（账号名 + 头像）。默认隐藏，先打开「我」。
+    controller.update((s) => s.copyWith(showInputAvatar: true));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('inputAvatarButton')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
@@ -539,6 +541,10 @@ void main() {
     'my info dialog show-avatar switch hides input avatar and widens input pill',
     (tester) async {
       final controller = await pumpRoom(tester);
+      // 原版默认不显示「说点什么」左侧头像（控制台「我」默认关），先打开再验证开关。
+      expect(find.byKey(const Key('inputAvatarButton')), findsNothing);
+      controller.update((s) => s.copyWith(showInputAvatar: true));
+      await tester.pump();
       final avatarCenterBefore = tester.getCenter(
         find.byKey(const Key('inputAvatarButton')),
       );
