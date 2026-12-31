@@ -24,8 +24,13 @@ class SvipPage extends StatelessWidget {
     final expiry = (isSvip && rawExpiry != null && rawExpiry.isNotEmpty)
         ? rawExpiry.split('T').first
         : null;
-    return Scaffold(
-      backgroundColor: _pageBg,
+    // 嵌在 MainShell 的 Scaffold 里：外层已按键盘高度收缩，这里不再二次收缩。
+    return MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        backgroundColor: _pageBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         foregroundColor: _textPrimary,
@@ -101,6 +106,7 @@ class SvipPage extends StatelessWidget {
           const SizedBox(height: 16),
           const SvipPurchasePanel(),
         ],
+      ),
       ),
     );
   }
