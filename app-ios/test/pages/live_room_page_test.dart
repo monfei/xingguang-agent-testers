@@ -262,6 +262,29 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('直播广场 pill opens the live square sheet and switches rooms', (
+    tester,
+  ) async {
+    final controller = await pumpRoom(tester);
+    controller.setCapturedRooms(const [
+      CapturedRoom(input: 'a', roomId: 'r1', nickname: '主播甲'),
+      CapturedRoom(input: 'b', roomId: 'r2', nickname: '主播乙'),
+    ]);
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('liveSquarePill')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('liveSquareTitle')), findsOneWidget);
+    expect(find.byKey(const Key('liveSquareRoom_0')), findsOneWidget);
+    expect(find.byKey(const Key('liveSquareRoom_1')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('liveSquareRoom_1')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(controller.roomIndex, 1);
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('clean screen hides overlays and tapping restores them', (
     tester,
   ) async {
