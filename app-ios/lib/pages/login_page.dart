@@ -320,25 +320,27 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      Flexible(
+                      Expanded(
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () => setState(() => _remember = !_remember),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
+                          child: Align(
                             alignment: Alignment.centerLeft,
-                            child: Text(
-                              '记住密码',
-                              maxLines: 1,
-                              softWrap: false,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                '记住密码',
+                                maxLines: 1,
+                                softWrap: false,
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                      const Spacer(),
                       TextButton(
                         key: const Key('forgotPasswordLink'),
                         style: linkStyle,
