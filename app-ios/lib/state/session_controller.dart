@@ -7,6 +7,7 @@ import '../core/storage.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
 import '../services/capture_log_service.dart';
+import '../services/crash_report_service.dart';
 import '../services/device_security_service.dart';
 
 class SessionController extends ChangeNotifier {
@@ -145,6 +146,10 @@ class SessionController extends ChangeNotifier {
 
   void _syncCaptureLogToken() {
     CaptureLogService.instance.setToken(_token);
+    if (_token != null && _token!.isNotEmpty) {
+      // 登录/恢复会话拿到 token 后，把上次原生闪退记录补报服务器。
+      unawaited(CrashReportService.instance.reportPendingNativeCrash());
+    }
   }
 
   Future<void> _loadWatermark(String token) async {
