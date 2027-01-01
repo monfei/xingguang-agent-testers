@@ -66,7 +66,7 @@ class DanmakuLayer extends StatefulWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final q = 15 * math.min(screenWidth, 430) / 390;
     final textHeight = 13 * 1.23 * textScale;
-    final rowHeight = math.max(q, textHeight) + 6 + 3;
+    final rowHeight = math.max(q, textHeight) + 4 + 2;
     return rowHeight * visibleRows;
   }
 
@@ -440,10 +440,11 @@ class _MessageRow extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 6),
           child: Container(
             key: const Key('danmakuNotice'),
+            // 对齐抖音：欢迎/安全提示气泡约 0.76 屏宽、浅青色文字、字号略大。
             constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width * 0.68,
+              maxWidth: MediaQuery.sizeOf(context).width * 0.76,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: const Color.fromRGBO(36, 39, 55, 0.34),
               borderRadius: BorderRadius.circular(12),
@@ -451,9 +452,9 @@ class _MessageRow extends StatelessWidget {
             child: Text(
               item.content,
               style: const TextStyle(
-                color: Color(0xE6FFFFFF),
-                fontSize: 12,
-                height: 1.45,
+                color: Color(0xFF9EE4F8),
+                fontSize: 13.5,
+                height: 1.5,
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -613,7 +614,7 @@ class _MessageRow extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 3),
+        padding: const EdgeInsets.only(bottom: 2),
         child: Container(
           key: gift ? const Key('giftChatRow') : null,
           padding: EdgeInsets.symmetric(
