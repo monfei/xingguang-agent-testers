@@ -49,10 +49,11 @@ void main() {
       ),
       findsOneWidget,
     );
-    // 默认头像框：榜一 嘉年华守护者(frame_05)，榜二 守护神·泽(frame_06)。
-    expect(defaultAvatarFrames[0], 'assets/avatar_frames/frame_05.png');
-    expect(defaultAvatarFrames[1], 'assets/avatar_frames/frame_06.png');
-    expect(defaultAvatarFrames[2], 'assets/avatar_frames/frame_07.png');
+    // 默认头像框为「无」：三个榜位初始都不戴头像框（用户要求）。
+    expect(defaultAvatarFrames, [kAvatarFrameNone, kAvatarFrameNone, kAvatarFrameNone]);
+    expect(controller.state.ranks.entries[0].frameAsset, isNull);
+    expect(controller.state.ranks.entries[1].frameAsset, isNull);
+    expect(controller.state.ranks.entries[2].frameAsset, isNull);
 
     // 点击榜二头像 → 弹出「选择头像框」→ 选第 1 个头像框。
     await tester.tap(find.byKey(const Key('rankAvatar_1')));
@@ -60,6 +61,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     expect(find.text('选择头像框'), findsOneWidget);
     expect(kAvatarFrameAssets.length, 18);
+    // 第一格是「无」选项，默认选中。
+    expect(find.byKey(const Key('avatarFrameOption_none')), findsOneWidget);
+    expect(find.text('无'), findsOneWidget);
     await tester.tap(find.byKey(const Key('avatarFrameOption_0')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
@@ -80,6 +84,15 @@ void main() {
       controller.state.ranks.entries[0].frameAsset,
       kAvatarFrameAssets[7],
     );
+
+    // 选「无」→ 清掉头像框。
+    await tester.tap(find.byKey(const Key('rankAvatar_0')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.byKey(const Key('avatarFrameOption_none')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(controller.state.ranks.entries[0].frameAsset, isNull);
 
     // 取消弹窗不修改头像框。
     final before = controller.state.ranks.entries[2].frameAsset;
