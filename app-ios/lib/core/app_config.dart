@@ -31,7 +31,7 @@ class AppConfig {
     return out;
   }
 
-  static const String versionName = '1.1.232';
-  static const int versionCode = 333;
+  static const String versionName = '1.1.233';
+  static const int versionCode = 334;
   static const String versionLabel = '当前版本 v$versionName ($versionCode)';
 }
