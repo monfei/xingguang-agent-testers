@@ -866,7 +866,8 @@ class _GiftPanelState extends State<GiftPanel> {
                 key: const Key('giftTabs'),
                 scrollDirection: Axis.horizontal,
                 itemCount: categories.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                // 间距 10→6：窄屏（360dp）下最后一个「玩法」tab 不再被钱包胶囊挡掉一半。
+                separatorBuilder: (_, _) => const SizedBox(width: 6),
                 itemBuilder: (_, index) {
                   final category = categories[index];
                   final selected = category.id == selectedCategory.id;
