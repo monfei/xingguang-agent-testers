@@ -531,7 +531,11 @@ class _RechargePageState extends State<RechargePage> {
       panelHeight ?? math.min(screenHeight * 0.78, 580.0),
       math.max(260.0, availableHeight - 44.0),
     );
-    return PopScope(
+    // 充值面板按抖音固定尺寸排版：200% 字号下档位格会裁切重叠，这里封顶到 1.0。
+    return MediaQuery.withClampedTextScaling(
+      minScaleFactor: 0.8,
+      maxScaleFactor: 1.0,
+      child: PopScope(
       canPop: _stage == _RechargeStage.main || _stage == _RechargeStage.success,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
@@ -678,6 +682,7 @@ class _RechargePageState extends State<RechargePage> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
