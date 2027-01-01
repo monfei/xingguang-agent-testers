@@ -537,6 +537,7 @@ class _Section1ScreenState extends State<Section1Screen> {
               key: Key('multiShareField_$i'),
               controller: _multiControllers[i],
               hint: '直播间 ${i + 1} 分享链接',
+              keyboardType: TextInputType.url,
               onChanged: (_) {
                 if (_multiStatuses[i].isNotEmpty) {
                   _setMultiStatus(i, '');
@@ -751,6 +752,7 @@ class _CaptureInputState extends State<_CaptureInput> {
         ConsoleInput(
           controller: _text,
           hint: '粘贴直播间分享链接…',
+          keyboardType: TextInputType.url,
           onChanged: (value) =>
               widget.controller.update((s) => s.copyWith(captureInput: value)),
           suffix: Row(
