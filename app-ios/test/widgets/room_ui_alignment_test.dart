@@ -415,7 +415,7 @@ void main() {
       ),
     );
     await tester.pump();
-    final expectedRow = math.max(15 * math.min(390, 430) / 390, 13 * 1.23) + 9;
+    final expectedRow = math.max(15 * math.min(390, 430) / 390, 13 * 1.23) + 6;
     expect(height, closeTo(expectedRow * DanmakuLayer.visibleRows, 0.01));
     expect(height, isNot(240));
     await tester.pumpWidget(const SizedBox());
@@ -494,7 +494,7 @@ void main() {
       expect(find.byType(LevelBadge), findsOneWidget);
       expect(findAsset('assets/danmaku/level/level_26.png'), findsOneWidget);
       expect(find.byType(RankBadge), findsOneWidget);
-      expect(findAsset('assets/danmaku/rank_badge.png'), findsOneWidget);
+      expect(findAsset('assets/danmaku/tier_diamond.png'), findsOneWidget);
       expect(findAsset('assets/console/member.png'), findsNothing);
       expect(findAsset('assets/fanlevel/10.png'), findsOneWidget);
       expect(find.textContaining('独行侠: ', findRichText: true), findsOneWidget);
