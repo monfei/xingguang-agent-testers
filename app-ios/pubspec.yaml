@@ -1,7 +1,7 @@
 name: xingguangzhilian
 description: "极光之恋 App（重建版）"
 publish_to: 'none'
-version: 1.1.231+332
+version: 1.1.232+333
 
 environment:
   sdk: ^3.13.7
