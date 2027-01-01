@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../../core/api_client.dart';
-import '../../data/asset_presets.dart';
 import '../../data/audience_pool.dart';
 import '../../models/enums.dart';
 import '../../models/live_gift_ranking.dart';
@@ -207,7 +206,9 @@ class _AudienceSheetState extends State<AudienceSheet> {
             ? s.me.avatarPath
             : viewers.avatarPaths[0],
         fallbackAvatar: 'assets/room/viewer_1.png',
-        frameAsset: entries[0].frameAsset ?? defaultAvatarFrames[0],
+        frameAsset: (entries[0].frameAsset ?? '').isEmpty
+            ? null
+            : entries[0].frameAsset,
         payLevel: s.me.level,
         fansLevel: s.me.fanLevel,
         isMember: s.me.isMember,
@@ -223,7 +224,9 @@ class _AudienceSheetState extends State<AudienceSheet> {
         score: entries[1].votes,
         avatarPath: viewers.avatarPaths[1],
         fallbackAvatar: 'assets/room/viewer_2.png',
-        frameAsset: entries[1].frameAsset ?? defaultAvatarFrames[1],
+        frameAsset: (entries[1].frameAsset ?? '').isEmpty
+            ? null
+            : entries[1].frameAsset,
         payLevel: entries[1].level,
         fansLevel: entries[1].fanLevel,
         isMember: entries[1].isMember,
@@ -238,7 +241,9 @@ class _AudienceSheetState extends State<AudienceSheet> {
         score: entries[2].votes,
         avatarPath: viewers.avatarPaths[2],
         fallbackAvatar: 'assets/room/mysterious_person.png',
-        frameAsset: entries[2].frameAsset ?? defaultAvatarFrames[2],
+        frameAsset: (entries[2].frameAsset ?? '').isEmpty
+            ? null
+            : entries[2].frameAsset,
         payLevel: entries[2].level,
         fansLevel: entries[2].fanLevel,
         isMember: entries[2].isMember,
