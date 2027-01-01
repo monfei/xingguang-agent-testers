@@ -258,7 +258,14 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     // 「开始」页即直播间，全屏展示，不显示底部栏。
     final showNav = _index != 0;
-    return Scaffold(
+    // 直播间（全屏无底部栏）按系统返回键时与右上角 X 一致：回到 SVIP 页，
+    // 而不是直接把 App 退到桌面。
+    return PopScope(
+      canPop: _index != 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _index == 0) _select(1);
+      },
+      child: Scaffold(
       backgroundColor: Colors.black,
       body: MediaQuery.removePadding(
         context: context,
@@ -318,6 +325,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                 ),
               ),
             ),
+      ),
     );
   }
 }
