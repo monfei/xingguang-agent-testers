@@ -18,48 +18,73 @@ import 'state/room_controller.dart';
 import 'state/session_controller.dart';
 
 bool _loggingClientError = false;
+DateTime? _lastClientErrorAt;
+String? _lastClientErrorKey;
 
 /// 把 Flutter 框架异常 / 未捕获异步异常写进服务端日志（stage=client_error），
 /// 方便线上排查「点某处闪退」这类问题；记录失败不影响主流程，并防重入。
+/// 同一条错误 60 秒内只上报一次，避免同一异常反复触发时刷屏。
+void _reportClientError(String message, String stack, {String kind = 'flutter'}) {
+  if (_loggingClientError) return;
+  _loggingClientError = true;
+  try {
+    final now = DateTime.now();
+    final shortMsg = message.length > 160 ? message.substring(0, 160) : message;
+    final key = '$kind|$shortMsg';
+    final last = _lastClientErrorAt;
+    if (_lastClientErrorKey == key &&
+        last != null &&
+        now.difference(last) < const Duration(seconds: 60)) {
+      return;
+    }
+    _lastClientErrorKey = key;
+    _lastClientErrorAt = now;
+    unawaited(
+      CaptureLogService.instance
+          .log(
+            'client_error',
+            message,
+            level: 'error',
+            detail: {
+              'kind': kind,
+              'stack': stack.length > 1200 ? stack.substring(0, 1200) : stack,
+            },
+          )
+          .catchError((Object _) {}),
+    );
+  } catch (_) {
+    // 忽略记录失败。
+  } finally {
+    _loggingClientError = false;
+  }
+}
+
 void _installClientErrorLogging() {
   final previous = FlutterError.onError;
-  void report(String message, String stack) {
-    if (_loggingClientError) return;
-    _loggingClientError = true;
-    try {
-      unawaited(
-        CaptureLogService.instance
-            .log(
-              'client_error',
-              message,
-              level: 'error',
-              detail: {
-                'stack': stack.length > 1200 ? stack.substring(0, 1200) : stack,
-              },
-            )
-            .catchError((Object _) {}),
-      );
-    } catch (_) {
-      // 忽略记录失败。
-    } finally {
-      _loggingClientError = false;
-    }
-  }
-
   FlutterError.onError = (details) {
     previous?.call(details);
-    report(
+    _reportClientError(
       details.exceptionAsString(),
       '${details.library ?? ''} ${details.context?.toString() ?? ''} ${details.stack ?? ''}',
     );
   };
   PlatformDispatcher.instance.onError = (error, stack) {
-    report(error.toString(), stack.toString());
+    _reportClientError(error.toString(), stack.toString(), kind: 'platform');
     return false;
   };
 }
 
 Future<void> main() async {
+  // runZonedGuarded 捕获未进入 Flutter 错误管线的未捕获异步异常
+  // （如 Timer/Future 回调里抛出的异常），一并上报 client_error。
+  await runZonedGuarded<Future<void>>(
+    _bootstrap,
+    (error, stack) =>
+        _reportClientError(error.toString(), stack.toString(), kind: 'zone'),
+  );
+}
+
+Future<void> _bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   _installClientErrorLogging();
   await SystemChrome.setPreferredOrientations(const [
