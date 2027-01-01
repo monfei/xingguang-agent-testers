@@ -81,6 +81,8 @@ class _GiftIconState extends State<GiftIcon> {
         height: widget.height,
         fit: widget.fit,
         gaplessPlayback: true,
+        loadingBuilder: (_, child, progress) =>
+            progress == null ? child : _fallback(),
         errorBuilder: (_, _, _) => _fallback(),
       );
     }
@@ -97,10 +99,8 @@ class _GiftIconState extends State<GiftIcon> {
             errorBuilder: (_, _, _) => _fallback(),
           );
         }
-        if (snapshot.connectionState == ConnectionState.done) {
-          return _fallback();
-        }
-        return SizedBox(width: widget.width, height: widget.height);
+        // 加载中先显示占位礼物图标（原来返回空白 SizedBox，首开礼物面板整格像没图标）。
+        return _fallback();
       },
     );
   }
