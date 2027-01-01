@@ -615,7 +615,13 @@ class _MessageRow extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 2),
-        child: Container(
+        // 对齐抖音：聊天气泡最宽约 0.76 屏宽，长消息在气泡内换行并保留右侧留白
+        //（之前不限宽，超长/多表情消息气泡会一直顶到屏幕右缘）。
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.76,
+          ),
+          child: Container(
           key: gift ? const Key('giftChatRow') : null,
           padding: EdgeInsets.symmetric(
             horizontal: self ? 9 : 10,
@@ -644,6 +650,7 @@ class _MessageRow extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );
