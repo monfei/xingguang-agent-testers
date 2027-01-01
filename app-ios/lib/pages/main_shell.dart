@@ -46,6 +46,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   SessionController? _sessionCtrl;
   String? _lastRealtimeToken;
   int _userUnread = 0;
+  DateTime? _lastDiagFlushAt;
   int _agentUnread = 0;
   bool _unreadPolling = false;
 
@@ -236,9 +237,15 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     } catch (_) {
       // Provider 尚未就绪时忽略。
     }
-    // 每 60 秒 / 回到前台时补传待上传的诊断日志，并补报上次原生闪退。
-    unawaited(CaptureLogService.instance.flush());
-    unawaited(CrashReportService.instance.reportPendingNativeCrash());
+    // 诊断日志补传 / 原生闪退补报：不必频繁（用户反馈会卡），每 15 分钟最多一次；
+    // 60 秒定时器和回前台都会走到这里，由这里统一节流。
+    final now = DateTime.now();
+    final last = _lastDiagFlushAt;
+    if (last == null || now.difference(last) >= const Duration(minutes: 15)) {
+      _lastDiagFlushAt = now;
+      unawaited(CaptureLogService.instance.flush());
+      unawaited(CrashReportService.instance.reportPendingNativeCrash());
+    }
   }
 
   static const List<_TabSpec> _tabs = [
