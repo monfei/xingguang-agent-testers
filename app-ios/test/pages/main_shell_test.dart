@@ -17,7 +17,7 @@ void main() {
     final session = await loggedInSession(
       diamonds: 1234,
       isSvip: true,
-      svipExpiresAt: '2026-12-31T00:00:00.000Z',
+      svipExpiresAt: '2030-12-31T00:00:00.000Z',
     );
     final benefits = FakeBenefitsService(balance: 1234);
     final agentService = FakeAgentService();
@@ -65,7 +65,7 @@ void main() {
 
     // SVIP 页：已开通显示到期日期。
     expect(find.text('您已是尊贵的SVIP'), findsOneWidget);
-    expect(find.text('SVIP到期时间：2026-12-31'), findsOneWidget);
+    expect(find.text('SVIP到期时间：2030-12-31'), findsOneWidget);
     expect(find.byKey(const Key('svipOpenButton')), findsNothing);
 
     await tester.tap(find.byKey(const Key('mainTab_2')));
@@ -247,6 +247,42 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
     },
   );
+
+  testWidgets('system back on the live room returns to SVIP tab', (tester) async {
+    configurePhoneView(tester);
+    final session = await loggedInSession(
+      diamonds: 1234,
+      isSvip: true,
+      svipExpiresAt: '2030-12-31T00:00:00.000Z',
+    );
+    final benefits = FakeBenefitsService(balance: 1234);
+    final agentService = FakeAgentService();
+    final chatService = FakeChatService();
+    final room = RoomController(MemoryRoomStore(), debounce: Duration.zero);
+    addTearDown(room.dispose);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: const MainShell(),
+        controller: room,
+        session: session,
+        benefits: benefits,
+        agentService: agentService,
+        chatService: chatService,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    // 直播间全屏页按系统返回键：回到 SVIP 页（显示底部栏），不是退出 App。
+    expect(find.byKey(const Key('mainBottomBar')), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('mainBottomBar')), findsOneWidget);
+    expect(find.text('您已是尊贵的SVIP'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
 }
 
 class _SpyGiftController extends GiftController {
