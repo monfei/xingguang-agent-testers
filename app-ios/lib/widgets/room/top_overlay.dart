@@ -130,6 +130,12 @@ class TopOverlay extends StatelessWidget {
                     if (viewers.avatarPaths.length > 1) viewers.avatarPaths[1],
                     if (viewers.avatarPaths.length > 2) viewers.avatarPaths[2],
                   ],
+                  // 7.贡献榜 里设置的头像框（默认无框）。
+                  frames: [
+                    for (var i = 0; i < state.ranks.entries.length; i++)
+                      state.ranks.entries[i].frameAsset,
+                  ],
+                  countLabel: TopOverlay.formatViewerCount(viewers.onlineCount),
                   onTap: onViewerTap,
                 ),
                 const SizedBox(width: 5),
@@ -229,9 +235,10 @@ class _AnchorPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final anchor = state.anchor;
     final fanLevel = anchor.fanClubLevel.clamp(0, 20);
+    // 对齐抖音：胶囊高 38dp、头像 34dp（原来 44/38 偏大）。
     return Container(
-      height: 44,
-      padding: const EdgeInsets.only(left: 4, right: 8),
+      height: 38,
+      padding: const EdgeInsets.only(left: 3, right: 6),
       decoration: BoxDecoration(
         color: TopOverlay._panelRgb.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(99),
@@ -246,7 +253,7 @@ class _AnchorPill extends StatelessWidget {
             child: AvatarView(
               path: anchor.avatarPath,
               fallbackAsset: 'assets/room/host_avatar.png',
-              size: 38,
+              size: 34,
             ),
           ),
           const SizedBox(width: 4),
@@ -284,7 +291,7 @@ class _AnchorPill extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Color.fromRGBO(255, 255, 255, 0.85),
-                        fontSize: 11,
+                        fontSize: 10,
                         fontWeight: FontWeight.w500,
                         height: 1.3,
                       ),
@@ -321,9 +328,20 @@ class _AnchorPill extends StatelessWidget {
 
 /// Top-right viewer avatar cluster (horizontal overlapping circles, like Douyin).
 class _ViewerCluster extends StatelessWidget {
-  const _ViewerCluster({required this.avatars, this.onTap});
+  const _ViewerCluster({
+    required this.avatars,
+    this.frames = const [],
+    this.countLabel = '',
+    this.onTap,
+  });
 
   final List<String?> avatars;
+
+  /// 榜1/榜2/榜3 在 7.贡献榜 设置的头像框（空=不显示，默认无框）。
+  final List<String?> frames;
+
+  /// 在线人数文案（人数超过 2 位时头像叠得更紧，对齐抖音）。
+  final String countLabel;
   final ValueChanged<int>? onTap;
 
   static const List<String> _fallbacks = [
@@ -332,25 +350,25 @@ class _ViewerCluster extends StatelessWidget {
     'assets/room/mysterious_person.png',
   ];
 
-  static const double _size = 32;
-  // 对齐抖音：三个观众头像间距更开（总宽约 240px，实测抖音 240px）。
-  static const double _step = 24;
+  static const double _size = 28;
+  // 抖音实测：2 位数人数时头像间距 step≈23dp；3 位数及以上叠得更紧。
+  static const double _stepShortCount = 23;
+  static const double _stepLongCount = 19;
 
   @override
   Widget build(BuildContext context) {
     final count = avatars.length;
     if (count <= 0) return const SizedBox.shrink();
+    final step = countLabel.length > 2 ? _stepLongCount : _stepShortCount;
     return SizedBox(
-      width: _size + (count - 1) * _step,
+      width: _size + (count - 1) * step,
       height: _size,
       child: Stack(
         children: [
-          // 对齐原版 1.1.55：榜1在最上层完整显示（圆形头像+榜1头像框），
-          // 榜2/榜3依次叠在后面；之前榜1被榜2盖住半个圆，实色头像看起来
-          // 像圆角方形。
+          // 对齐原版 1.1.55：榜1在最上层完整显示，榜2/榜3依次叠在后面。
           for (var i = count - 1; i >= 0; i--)
             Positioned(
-              left: i * _step,
+              left: i * step,
               top: 0,
               width: _size,
               height: _size,
@@ -367,13 +385,14 @@ class _ViewerCluster extends StatelessWidget {
                       size: _size,
                       border: Border.all(color: Colors.white70, width: 1),
                     ),
-                    IgnorePointer(
-                      child: Image.asset(
-                        'assets/console/rank_frame_${(i % 3) + 1}.png',
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    if (i < frames.length && (frames[i] ?? '').isNotEmpty)
+                      IgnorePointer(
+                        child: Image.asset(
+                          frames[i]!,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
