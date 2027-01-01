@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
+import '../core/app_config.dart';
 import '../core/date_format.dart';
 import '../core/theme.dart';
 import '../core/validators.dart';
@@ -338,6 +339,19 @@ class PersonalCenterPage extends StatelessWidget {
     }
   }
 
+  /// 相对路径（如 /api/chat/uploads/x.jpg）补全为服务器地址。
+  static String _resolveLinkUrl(String url) =>
+      url.startsWith('http') ? url : '${AppConfig.apiBaseUrl}$url';
+
+  /// 链接是否指向图片（忽略 ?query 与大小写）。
+  static bool _isImageLink(String url) {
+    final path = (Uri.tryParse(url)?.path ?? url).toLowerCase();
+    return path.endsWith('.png') ||
+        path.endsWith('.jpg') ||
+        path.endsWith('.jpeg') ||
+        path.endsWith('.webp');
+  }
+
   Future<void> _copyLink(BuildContext context, String title, String url) async {
     await showDialog<void>(
       context: context,
@@ -347,14 +361,12 @@ class PersonalCenterPage extends StatelessWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (url.startsWith('http') &&
-                (url.endsWith('.png') ||
-                    url.endsWith('.jpg') ||
-                    url.endsWith('.jpeg') ||
-                    url.endsWith('.webp')))
+            if (_isImageLink(url))
               Image.network(
-                url,
+                _resolveLinkUrl(url),
+                key: const Key('copyLinkImage'),
                 height: 160,
+                fit: BoxFit.contain,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             SelectableText(url, style: const TextStyle(fontSize: 12)),
