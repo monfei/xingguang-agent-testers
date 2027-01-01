@@ -1002,7 +1002,8 @@ class _LiveRoomPageState extends State<LiveRoomPage>
                       child: SafeArea(
                         top: false,
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
+                          // 对齐抖音底栏高度：底部留白 8→3dp（≈下移 14px）。
+                          padding: const EdgeInsets.fromLTRB(16, 0, 8, 3),
                           child: BottomBar(
                             aiEntryMode: s.display.aiEntryMode,
                             avatarPath: s.me.avatarPath,
