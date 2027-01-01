@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:xingguangzhilian/models/enums.dart';
+import 'package:xingguangzhilian/models/room_state.dart';
 import 'package:xingguangzhilian/pages/live_room_page.dart';
 import 'package:xingguangzhilian/pages/main_shell.dart';
 import 'package:xingguangzhilian/services/gift_catalog_service.dart';
@@ -279,6 +281,66 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('mainBottomBar')), findsOneWidget);
     expect(find.text('您已是尊贵的SVIP'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('returning after a long exit falls back to wallpaper', (
+    tester,
+  ) async {
+    configurePhoneView(tester);
+    final session = await loggedInSession(
+      diamonds: 1234,
+      isSvip: true,
+      svipExpiresAt: '2030-12-31T00:00:00.000Z',
+    );
+    final benefits = FakeBenefitsService(balance: 1234);
+    final agentService = FakeAgentService();
+    final chatService = FakeChatService();
+    final room = RoomController(MemoryRoomStore(), debounce: Duration.zero);
+    addTearDown(room.dispose);
+    final oldLimit = LiveRoomPage.recaptureIdleLimit;
+    LiveRoomPage.recaptureIdleLimit = Duration.zero;
+    addTearDown(() => LiveRoomPage.recaptureIdleLimit = oldLimit);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: const MainShell(),
+        controller: room,
+        session: session,
+        benefits: benefits,
+        agentService: agentService,
+        chatService: chatService,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    // 模拟已采集到直播画面。
+    room.update(
+      (s) => s.copyWith(
+        capturedRoomId: 'room-1',
+        capturedInput: 'https://v.douyin.com/abc/',
+        background: const BackgroundState(
+          kind: BackgroundKind.video,
+          path: 'https://example.test/live.m3u8',
+        ),
+      ),
+    );
+    await tester.pump();
+    // 点 X 退出直播间。
+    await tester.tap(find.byKey(const Key('roomCloseButton')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('mainBottomBar')), findsOneWidget);
+    // 超过 recaptureIdleLimit（测试里设为 0）后回到直播间：不重抓画面，回退默认壁纸。
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.tap(find.byKey(const Key('mainTab_0')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(room.state.background.kind, BackgroundKind.defaultHint);
+    expect(room.state.capturedRoomId, '');
+    expect(room.state.capturedInput, '');
+    expect(room.rooms, isEmpty);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 20));
