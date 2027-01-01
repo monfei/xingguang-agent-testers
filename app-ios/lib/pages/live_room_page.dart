@@ -47,6 +47,9 @@ class LiveRoomPage extends StatefulWidget {
   /// 当前是否选中直播间页签（主框架底部栏切走时为 false）。
   final bool isActive;
 
+  /// 退出直播间多久算「长时间退出」：超过后回来不重抓直播画面，回退壁纸。
+  static Duration recaptureIdleLimit = const Duration(minutes: 10);
+
   @override
   State<LiveRoomPage> createState() => _LiveRoomPageState();
 }
@@ -78,6 +81,10 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   /// 离开直播间（点右上角 X / 切到其它底栏页签）时是否已停止采集。
   /// 停止后隐藏/暂停采集画面（不再出声），回到直播间时按原采集地址重新采集。
   bool _captureStopped = false;
+
+  /// 离开直播间（点 X 停止采集）的时间；回来时超过 [recaptureIdleLimit]
+  /// 就不再重抓直播画面，直接回退到壁纸。
+  DateTime? _captureStoppedAt;
   bool _recapturing = false;
   bool _recapturePending = false;
   String _recaptureInput = '';
@@ -261,6 +268,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     _recaptureInput = '';
     _captureStoppedBgSig = '';
     _captureStoppedRoomId = '';
+    _captureStoppedAt = null;
   }
 
   /// 点右上角 X：停止采集并退出直播间（回到首页/SVIP 页）。
@@ -274,6 +282,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
       _recaptureInput = _originalCaptureInput(controller);
       _captureStoppedBgSig = _backgroundSignature(state.background);
       _captureStoppedRoomId = state.capturedRoomId;
+      _captureStoppedAt = DateTime.now();
       _stopCaptureResources(stopDanmakuServer: true);
     } else {
       // 非采集背景：只暂停画面，不停实时弹幕会话，也不触发返回重采。
@@ -314,6 +323,24 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     try {
       final controller = context.read<RoomController>();
       final state = controller.state;
+      final stoppedAt = _captureStoppedAt;
+      if (stoppedAt != null &&
+          DateTime.now().difference(stoppedAt) > LiveRoomPage.recaptureIdleLimit) {
+        // 长时间退出直播间后再回来：不再重新抓取直播画面，清掉采集状态回退到壁纸。
+        // 此处在 didUpdateWidget（build 阶段）被调用，先让出一帧再改 RoomController，
+        // 否则 provider 会在构建中 markNeedsBuild 触发断言。
+        await Future<void>.delayed(Duration.zero);
+        if (!mounted ||
+            generation != _recaptureGeneration ||
+            !widget.isActive ||
+            !_captureStopped) {
+          return;
+        }
+        controller.resetCapturedToWallpaper();
+        setState(_clearCaptureStoppedState);
+        _resumeRealtimeDanmakuIfNeeded();
+        return;
+      }
       final input = _recaptureInput.trim();
       final bgUnchanged =
           _captureStoppedBgSig.isNotEmpty &&
