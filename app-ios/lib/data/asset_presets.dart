@@ -21,11 +21,14 @@ const List<String> kAvatarFrameAssets = [
   'assets/avatar_frames/frame_18.png', // 银河舰长
 ];
 
-/// 1.1.55 贡献榜默认头像框：榜一 嘉年华守护者、榜二 守护神 · 泽、榜三 小王子。
+/// 没有头像框（「选择头像框」弹窗第一项「无」）。
+const String kAvatarFrameNone = '';
+
+/// 贡献榜头像框默认值：默认「无」（用户要求；原先默认 05/06/07 三张框已取消）。
 const List<String> defaultAvatarFrames = [
-  'assets/avatar_frames/frame_05.png',
-  'assets/avatar_frames/frame_06.png',
-  'assets/avatar_frames/frame_07.png',
+  kAvatarFrameNone,
+  kAvatarFrameNone,
+  kAvatarFrameNone,
 ];
 
 /// 贡献榜榜一/榜二/榜三默认头像（原版 botavatar/avatars 照片）。
