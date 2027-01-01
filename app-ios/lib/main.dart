@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -10,13 +11,57 @@ import 'core/storage.dart';
 import 'services/device_security_service.dart';
 import 'services/level_icon_version.dart';
 import 'services/auth_service.dart';
+import 'services/capture_log_service.dart';
 import 'services/web_startup_stub.dart'
     if (dart.library.js_interop) 'services/web_startup_web.dart';
 import 'state/room_controller.dart';
 import 'state/session_controller.dart';
 
+bool _loggingClientError = false;
+
+/// 把 Flutter 框架异常 / 未捕获异步异常写进服务端日志（stage=client_error），
+/// 方便线上排查「点某处闪退」这类问题；记录失败不影响主流程，并防重入。
+void _installClientErrorLogging() {
+  final previous = FlutterError.onError;
+  void report(String message, String stack) {
+    if (_loggingClientError) return;
+    _loggingClientError = true;
+    try {
+      unawaited(
+        CaptureLogService.instance
+            .log(
+              'client_error',
+              message,
+              level: 'error',
+              detail: {
+                'stack': stack.length > 1200 ? stack.substring(0, 1200) : stack,
+              },
+            )
+            .catchError((Object _) {}),
+      );
+    } catch (_) {
+      // 忽略记录失败。
+    } finally {
+      _loggingClientError = false;
+    }
+  }
+
+  FlutterError.onError = (details) {
+    previous?.call(details);
+    report(
+      details.exceptionAsString(),
+      '${details.library ?? ''} ${details.context?.toString() ?? ''} ${details.stack ?? ''}',
+    );
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    report(error.toString(), stack.toString());
+    return false;
+  };
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _installClientErrorLogging();
   await SystemChrome.setPreferredOrientations(const [
     DeviceOrientation.portraitUp,
   ]);
