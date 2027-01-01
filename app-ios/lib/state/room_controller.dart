@@ -88,6 +88,19 @@ class RoomController extends ChangeNotifier {
   /// Applies a freshly captured Douyin room (single capture uses this too).
   void applyCapturedRoom(CapturedRoom room) => _applyCapturedRoom(room);
 
+  /// 长时间退出直播间后再回来：不再重抓直播画面，清掉采集状态并回退到默认壁纸。
+  void resetCapturedToWallpaper() {
+    _rooms = const [];
+    _roomIndex = -1;
+    update(
+      (s) => s.copyWith(
+        background: const BackgroundState(),
+        capturedRoomId: '',
+        capturedInput: '',
+      ),
+    );
+  }
+
   void _applyCapturedRoom(CapturedRoom room) {
     final String streamPath;
     final isIOS = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
