@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import '../../core/theme.dart';
 import '../../pages/guide_page.dart';
 import '../../pages/personal_center_page.dart';
 import '../../services/benefits_service.dart';
+import '../../services/capture_log_service.dart';
 import '../../state/room_controller.dart';
 import '../../state/session_controller.dart';
 import '../room/avatar_view.dart';
@@ -35,6 +37,12 @@ Future<void> showConsoleSheet(
   RoomController controller,
 ) async {
   consoleSheetOpen = true;
+  // 线上排查「点控制台闪退」用：先记一条打开日志，崩溃后最后一条日志即定位点。
+  unawaited(
+    CaptureLogService.instance
+        .log('console_open', '打开控制台', level: 'info')
+        .catchError((Object _) {}),
+  );
   try {
     await showModalBottomSheet<void>(
       context: context,
