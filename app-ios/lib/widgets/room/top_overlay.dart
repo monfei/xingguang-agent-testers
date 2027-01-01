@@ -138,14 +138,14 @@ class TopOverlay extends StatelessWidget {
                   countLabel: TopOverlay.formatViewerCount(viewers.onlineCount),
                   onTap: onViewerTap,
                 ),
-                const SizedBox(width: 5),
+                const SizedBox(width: 4),
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: onOnlineTap,
                   onLongPress: onOnlineLongPress,
                   child: _ViewerCountPill(count: viewers.onlineCount),
                 ),
-                const SizedBox(width: 5),
+                const SizedBox(width: 4),
                 GestureDetector(
                   key: const Key('roomCloseButton'),
                   onTap: onClose,
@@ -159,7 +159,7 @@ class TopOverlay extends StatelessWidget {
                     child: const Icon(
                       Icons.close,
                       color: Colors.white,
-                      size: 16,
+                      size: 14,
                     ),
                   ),
                 ),
@@ -351,9 +351,9 @@ class _ViewerCluster extends StatelessWidget {
   ];
 
   static const double _size = 28;
-  // 抖音实测：2 位数人数时头像间距 step≈23dp；3 位数及以上叠得更紧。
-  static const double _stepShortCount = 23;
-  static const double _stepLongCount = 19;
+  // 抖音实测：2 位数人数时头像步距 step≈19dp；3 位数及以上叠得更紧。
+  static const double _stepShortCount = 19;
+  static const double _stepLongCount = 15;
 
   @override
   Widget build(BuildContext context) {
@@ -379,11 +379,11 @@ class _ViewerCluster extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
+                    // 抖音观众头像无白色描边（之前 1dp 白边在叠放后只剩上下两段白弧）。
                     AvatarView(
                       path: avatars[i],
                       fallbackAsset: _fallbacks[i % _fallbacks.length],
                       size: _size,
-                      border: Border.all(color: Colors.white70, width: 1),
                     ),
                     if (i < frames.length && (frames[i] ?? '').isNotEmpty)
                       IgnorePointer(
@@ -458,9 +458,10 @@ class _ViewerCountPillState extends State<_ViewerCountPill> {
   Widget build(BuildContext context) {
     return Container(
       key: const Key('onlineCountLabel'),
-      height: 24,
-      constraints: const BoxConstraints(minWidth: 30, maxWidth: 44),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      height: 22,
+      // 对齐抖音：2 位数时数字左右留白收紧（之前 minWidth 30 + 左右 6dp 偏宽）。
+      constraints: const BoxConstraints(minWidth: 22, maxWidth: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: TopOverlay._panelRgb.withValues(alpha: 0.251),
