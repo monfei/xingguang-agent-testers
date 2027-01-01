@@ -367,7 +367,24 @@ class PersonalCenterPage extends StatelessWidget {
                 key: const Key('copyLinkImage'),
                 height: 160,
                 fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                loadingBuilder: (context, child, progress) => progress == null
+                    ? child
+                    : const SizedBox(
+                        height: 160,
+                        width: 160,
+                        child: Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                errorBuilder: (_, _, _) => const SizedBox(
+                  height: 120,
+                  child: Center(
+                    child: Text(
+                      '二维码加载失败，请稍后重试或复制下方地址',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ),
               ),
             SelectableText(url, style: const TextStyle(fontSize: 12)),
           ],
@@ -906,7 +923,11 @@ class PersonalCenterPage extends StatelessWidget {
                     child: OutlinedButton(
                       key: const Key('partnerButton'),
                       onPressed: () => _contactPartner(context),
-                      child: const Text('申请成为代理 · 点击联系管理员'),
+                      // 大字号（1.3x）下按钮文字会换行顶到圆角边框，这里缩放兜底保持单行。
+                      child: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('申请成为代理 · 点击联系管理员'),
+                      ),
                     ),
                   ),
                 ],
