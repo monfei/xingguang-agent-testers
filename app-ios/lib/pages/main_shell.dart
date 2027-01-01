@@ -8,7 +8,9 @@ import '../services/app_notice_service.dart';
 import '../services/agent_service.dart';
 import '../services/chat_notify.dart';
 import '../services/chat_realtime_service.dart';
+import '../services/capture_log_service.dart';
 import '../services/chat_service.dart';
+import '../services/crash_report_service.dart';
 import '../services/gift_controller.dart';
 import '../state/room_controller.dart';
 import '../state/session_controller.dart';
@@ -234,6 +236,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     } catch (_) {
       // Provider 尚未就绪时忽略。
     }
+    // 每 60 秒 / 回到前台时补传待上传的诊断日志，并补报上次原生闪退。
+    unawaited(CaptureLogService.instance.flush());
+    unawaited(CrashReportService.instance.reportPendingNativeCrash());
   }
 
   static const List<_TabSpec> _tabs = [
