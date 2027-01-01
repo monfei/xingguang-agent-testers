@@ -76,7 +76,7 @@ class _Section7RanksState extends State<Section7Ranks> {
   Future<void> _pickFrame(int index) async {
     final state = widget.controller.state;
     final selected =
-        state.ranks.entries[index].frameAsset ?? defaultAvatarFrames[index];
+        state.ranks.entries[index].frameAsset ?? kAvatarFrameNone;
     final picked = await showDialog<String>(
       context: context,
       builder: (_) => _AvatarFramePickerDialog(
@@ -88,7 +88,10 @@ class _Section7RanksState extends State<Section7Ranks> {
       ),
     );
     if (picked == null) return;
-    _updateEntry(index, (e) => e.copyWith(frameAsset: picked));
+    _updateEntry(
+      index,
+      (e) => e.copyWith(frameAsset: picked.isEmpty ? null : picked),
+    );
   }
 
   Widget _rankAvatar(RoomState state, int index) {
@@ -98,7 +101,7 @@ class _Section7RanksState extends State<Section7Ranks> {
             ? state.me.avatarPath
             : state.viewers.avatarPaths[0])
         : state.viewers.avatarPaths[index];
-    final frame = entry.frameAsset ?? defaultAvatarFrames[index];
+    final frame = entry.frameAsset ?? kAvatarFrameNone;
     return GestureDetector(
       key: Key('rankAvatar_$index'),
       behavior: HitTestBehavior.opaque,
@@ -117,13 +120,14 @@ class _Section7RanksState extends State<Section7Ranks> {
                 size: 38,
               ),
             ),
-            IgnorePointer(
-              child: Image.asset(
-                frame,
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            if (frame.isNotEmpty)
+              IgnorePointer(
+                child: Image.asset(
+                  frame,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -396,12 +400,62 @@ class _AvatarFramePickerDialog extends StatelessWidget {
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
           ),
-          itemCount: kAvatarFrameAssets.length,
+          // 第 0 格是「无」（不戴头像框），后面 18 格是头像框。
+          itemCount: kAvatarFrameAssets.length + 1,
           itemBuilder: (_, index) {
-            final asset = kAvatarFrameAssets[index];
+            if (index == 0) {
+              final isNoneSelected = selected.isEmpty;
+              return GestureDetector(
+                key: const Key('avatarFrameOption_none'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).pop(kAvatarFrameNone),
+                child: Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: isNoneSelected
+                        ? const Color(0x3DED004A)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: isNoneSelected
+                          ? const Color(0xFFED004A)
+                          : Colors.white12,
+                      width: isNoneSelected ? 1.6 : 1,
+                    ),
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipOval(
+                        child: AvatarView(
+                          path: avatarPath,
+                          fallbackAsset: fallbackAvatar,
+                          size: 44,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          decoration: BoxDecoration(
+                            color: const Color(0x99000000),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Text(
+                            '无',
+                            style: TextStyle(color: Colors.white, fontSize: 10),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            final asset = kAvatarFrameAssets[index - 1];
             final isSelected = asset == selected;
             return GestureDetector(
-              key: Key('avatarFrameOption_$index'),
+              key: Key('avatarFrameOption_${index - 1}'),
               behavior: HitTestBehavior.opaque,
               onTap: () => Navigator.of(context).pop(asset),
               child: Container(
