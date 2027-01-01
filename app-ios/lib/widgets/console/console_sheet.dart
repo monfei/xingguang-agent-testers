@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -53,8 +55,13 @@ class ConsoleSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final height = media.size.height * 0.92;
     final keyboard = media.viewInsets.bottom;
+    // 键盘弹起时面板高度收缩到键盘上方剩余空间：否则 0.92 屏高的面板会向上溢出，
+    // 顶部标题和关闭按钮被顶出屏幕（点右上角 X 会误点到列表里的邀请横幅）。
+    final height = math.min(
+      media.size.height * 0.92,
+      math.max(0.0, media.size.height - keyboard),
+    );
     // 控制台以模态底部弹层展示，必须自带 ScaffoldMessenger/Scaffold，
     // 否则 showConsoleSnack 的提示会显示在弹层背后的页面底部，用户看不到。
     // 键盘弹起时整块弹层上移键盘高度，内部 Scaffold 不再二次收缩（否则内容会被裁成顶部一条）。
