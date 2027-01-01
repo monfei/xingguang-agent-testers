@@ -406,6 +406,13 @@ class _Section1ScreenState extends State<Section1Screen> {
     );
   }
 
+  /// 用户改了输入框内容后清掉上一次的解析错误/状态，避免旧报错残留。
+  void _onCaptureInputChanged() {
+    if (_captureStatus != null) {
+      setState(() => _captureStatus = null);
+    }
+  }
+
   Future<String> _resolveCaptureInput() async {
     final current = widget.controller.state.captureInput.trim();
     // 网页端读取剪贴板会弹 iOS 系统「粘贴」气泡，只在用户点输入框的
@@ -488,9 +495,8 @@ class _Section1ScreenState extends State<Section1Screen> {
         unawaited(_loadQuota());
         if (e.code == 'PARSE_QUOTA_EXCEEDED') {
           await _showQuotaExhaustedDialog(e.message);
-        } else {
-          showConsoleSnack(context, e.message);
         }
+        // 其他错误只显示在按钮下方的内嵌状态里，不再重复弹 toast（避免遮挡表单）。
       }
     } catch (e) {
       _logParseError(
@@ -500,7 +506,6 @@ class _Section1ScreenState extends State<Section1Screen> {
       );
       if (mounted) {
         setState(() => _captureStatus = '采集失败，请稍后重试');
-        showConsoleSnack(context, '采集失败，请稍后重试');
       }
     } finally {
       if (mounted) setState(() => _capturing = false);
@@ -569,7 +574,10 @@ class _Section1ScreenState extends State<Section1Screen> {
             onTap: (_capturing || _multiParsing) ? null : _parseMulti,
           ),
         ] else ...[
-          _CaptureInput(controller: widget.controller),
+          _CaptureInput(
+            controller: widget.controller,
+            onInputChanged: _onCaptureInputChanged,
+          ),
           const SizedBox(height: 10),
           ConsoleActionButton(
             key: const Key('captureButton'),
@@ -679,9 +687,10 @@ class _LivePkButton extends StatelessWidget {
 }
 
 class _CaptureInput extends StatefulWidget {
-  const _CaptureInput({required this.controller});
+  const _CaptureInput({required this.controller, this.onInputChanged});
 
   final RoomController controller;
+  final VoidCallback? onInputChanged;
 
   @override
   State<_CaptureInput> createState() => _CaptureInputState();
@@ -753,8 +762,10 @@ class _CaptureInputState extends State<_CaptureInput> {
           controller: _text,
           hint: '粘贴直播间分享链接…',
           keyboardType: TextInputType.url,
-          onChanged: (value) =>
-              widget.controller.update((s) => s.copyWith(captureInput: value)),
+          onChanged: (value) {
+            widget.controller.update((s) => s.copyWith(captureInput: value));
+            widget.onInputChanged?.call();
+          },
           suffix: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
