@@ -732,6 +732,7 @@ class _CaptureInputState extends State<_CaptureInput> {
         selection: TextSelection.collapsed(offset: text.length),
       );
       widget.controller.update((s) => s.copyWith(captureInput: text));
+      widget.onInputChanged?.call();
       if (!auto && mounted) showConsoleSnack(context, '已粘贴剪贴板内容');
     } catch (_) {
       if (!auto && mounted) {
@@ -793,6 +794,7 @@ class _CaptureInputState extends State<_CaptureInput> {
                 onPressed: () {
                   _text.clear();
                   widget.controller.update((s) => s.copyWith(captureInput: ''));
+                  widget.onInputChanged?.call();
                 },
               ),
             ],
