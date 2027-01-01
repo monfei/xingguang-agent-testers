@@ -122,16 +122,27 @@ class _KeyboardRevealScrollViewState extends State<KeyboardRevealScrollView>
     final view = WidgetsBinding.instance.platformDispatcher.implicitView;
     final inset = view?.viewInsets.bottom ?? 0;
     if (inset > 0 && _lastInset == 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _revealBottom());
+      WidgetsBinding.instance.addPostFrameCallback((_) => _revealAfterKeyboard());
     }
     _lastInset = inset;
   }
 
-  Future<void> _revealBottom() async {
-    // 等 Scaffold 按键盘高度收缩完成后再滚动；慢设备首帧可能还没缩完，380ms 后再复查一次。
+  /// 键盘弹起后：有输入框聚焦时只把聚焦的输入框滚到键盘上方可见（不再一律滚到底，
+  /// 否则正在输入的手机号/密码框会被顶出屏幕）；没有聚焦输入框时才滚到底部露出主按钮。
+  Future<void> _revealAfterKeyboard() async {
     for (final delay in const [120, 380]) {
       await Future<void>.delayed(Duration(milliseconds: delay));
       if (!mounted || !_controller.hasClients) return;
+      final focusCtx = FocusManager.instance.primaryFocus?.context;
+      if (focusCtx != null && focusCtx.mounted) {
+        await Scrollable.ensureVisible(
+          focusCtx,
+          alignment: 0.12,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+        );
+        continue;
+      }
       final target = _controller.position.maxScrollExtent;
       if (target <= 0) continue;
       if ((_controller.position.pixels - target).abs() < 1) continue;
