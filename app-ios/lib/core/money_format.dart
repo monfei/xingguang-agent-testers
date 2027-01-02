@@ -7,9 +7,11 @@ String formatYuanFromCents(int cents) {
   return '${negative ? '-' : ''}¥$value';
 }
 
-/// 钻石/点赞等大数量显示：满 1 万后以「万」为单位（100000 → 10万，105000 → 10.5万）。
+/// 钻石等大数量显示：只有「千万」及以上才以「万」为单位
+/// （23000000 → 2300万，10500000 → 1050万，12345678 → 1234.6万）；
+/// 千万以内直接显示阿拉伯数字（100000 → 100000）。
 String formatWanCount(int value) {
-  if (value < 10000) return '$value';
+  if (value < 10000000) return '$value';
   if (value % 10000 == 0) return '${value ~/ 10000}万';
   var text = (value / 10000).toStringAsFixed(1);
   if (text.endsWith('.0')) {
