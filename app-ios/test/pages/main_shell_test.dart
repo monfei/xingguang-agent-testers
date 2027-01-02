@@ -370,6 +370,44 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  testWidgets('iOS hidden SVIP tab renders full-page blocked view', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    configurePhoneView(tester);
+    final session = await loggedInSession(
+      diamonds: 1234,
+      isSvip: true,
+      svipExpiresAt: '2030-12-31T00:00:00.000Z',
+      hideTabs: const ['svip', 'agent'],
+    );
+    final benefits = FakeBenefitsService(balance: 1234);
+    final agentService = FakeAgentService();
+    final chatService = FakeChatService();
+    final room = RoomController(MemoryRoomStore(), debounce: Duration.zero);
+    addTearDown(room.dispose);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: const MainShell(initialIndex: 1),
+        controller: room,
+        session: session,
+        benefits: benefits,
+        agentService: agentService,
+        chatService: chatService,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    // 整个 SVIP 页面不可访问：不显示 SVIP 卡片/套餐，整页只有无法访问提示。
+    expect(find.byKey(const Key('tabBlockedPage')), findsOneWidget);
+    expect(find.text('页面暂时无法访问'), findsOneWidget);
+    expect(find.text('您已是尊贵的SVIP'), findsNothing);
+    expect(find.byKey(const Key('svipPurchasePanel')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 20));
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   testWidgets('returning after a long exit falls back to wallpaper', (
     tester,
   ) async {
