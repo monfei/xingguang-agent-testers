@@ -219,7 +219,8 @@ Future<SessionController> loggedInSession(
     String? svipExpiresAt,
     bool? watermarkEnabled,
     bool watermarkExempt = false,
-    String watermarkText = '开通SVIP去水印-极光之恋APP'}) async {
+    String watermarkText = '开通SVIP去水印-极光之恋APP',
+    List<String>? hideTabs}) async {
   SharedPreferences.setMockInitialValues({});
   mockSecureStore();
   final storage = AppStorage();
@@ -234,6 +235,7 @@ Future<SessionController> loggedInSession(
           'diamonds': diamonds,
           'isSvip': isSvip,
           'svipExpiresAt': ?svipExpiresAt,
+          'hideTabs': ?hideTabs,
         };
         if (request.url.path.endsWith('/api/v2/app/watermark-policy') &&
             watermarkEnabled != null) {
