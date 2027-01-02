@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/session_controller.dart';
+import '../widgets/blocked_page.dart';
 import '../widgets/room/svip_purchase_sheet.dart';
 
 /// 底部栏「SVIP」页（白底黑字）：
@@ -18,6 +19,8 @@ class SvipPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // iOS 白名单账号（服务端 hideTabs 含 svip）：整个 SVIP 页面不可访问。
+    if (isTabBlocked(context, 'svip')) return const BlockedTabPage();
     final session = context.watch<SessionController>();
     final isSvip = session.isSvipActive;
     final rawExpiry = session.user?.svipExpiresAt;
