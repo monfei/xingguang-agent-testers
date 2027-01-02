@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -255,6 +256,14 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     _TabSpec('设置', Icons.settings_outlined),
   ];
 
+  /// 底部 tab 的稳定键，与服务端 user.hideTabs 的取值对应。
+  static const List<String> _tabKeys = ['live', 'svip', 'agent', 'settings'];
+
+  /// 只有 iOS 原生 App 按账号隐藏底部 tab（按服务端 hideTabs，仅白名单账号有值）；
+  /// 安卓端和网页版忽略该字段，功能不变。
+  static bool get _supportsHideTabs =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
   void _select(int index) {
     if (index == _index) return;
     // 礼物特效只允许在直播间内播放：进入/离开直播间同步可播放状态，
@@ -270,12 +279,30 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     // 「开始」页即直播间，全屏展示，不显示底部栏。
     final showNav = _index != 0;
+    // iOS 原生 App：按服务端下发的账号级 hideTabs 隐藏底部 tab（如 svip/agent）。
+    // 其他平台（安卓/网页版）恒为空，行为与之前完全一致。
+    final hiddenTabs = _supportsHideTabs
+        ? (context.watch<SessionController>().user?.hideTabs ?? const <String>[])
+        : const <String>[];
+    final visibleTabs = <int>[
+      for (var i = 0; i < _tabs.length; i++)
+        if (!hiddenTabs.contains(_tabKeys[i])) i,
+    ];
+    // 直播间关闭/系统返回时的落点：优先 SVIP；若 SVIP 被隐藏则落到第一个
+    // 可见的内容 tab（如「设置」）。
+    var fallbackTab = _index;
+    for (final i in visibleTabs) {
+      if (i != 0) {
+        fallbackTab = i;
+        break;
+      }
+    }
     // 直播间（全屏无底部栏）按系统返回键时与右上角 X 一致：回到 SVIP 页，
     // 而不是直接把 App 退到桌面。
     return PopScope(
       canPop: _index != 0,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && _index == 0) _select(1);
+        if (!didPop && _index == 0) _select(fallbackTab);
       },
       child: Scaffold(
       backgroundColor: Colors.black,
@@ -286,7 +313,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           index: _index,
           children: [
             _visitedTabs.contains(0)
-                ? LiveRoomPage(onClose: () => _select(1), isActive: _index == 0)
+                ? LiveRoomPage(
+                    onClose: () => _select(fallbackTab),
+                    isActive: _index == 0,
+                  )
                 : const SizedBox.shrink(),
             _visitedTabs.contains(1)
                 ? const SvipPage()
@@ -319,7 +349,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                     height: 56,
                     child: Row(
                       children: [
-                        for (var i = 0; i < _tabs.length; i++)
+                        for (final i in visibleTabs)
                           Expanded(
                             child: _TabButton(
                               key: Key('mainTab_$i'),
