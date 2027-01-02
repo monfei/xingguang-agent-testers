@@ -10,6 +10,7 @@ import '../core/date_format.dart';
 import '../core/money_format.dart';
 import '../services/agent_extra_models.dart';
 import '../services/agent_service.dart';
+import '../widgets/blocked_page.dart';
 import '../services/benefits_service.dart';
 import '../services/chat_service.dart';
 import '../services/media_service.dart';
@@ -2020,6 +2021,8 @@ class _AgentPageState extends State<AgentPage> {
 
   @override
   Widget build(BuildContext context) {
+    // iOS 白名单账号（服务端 hideTabs 含 agent）：整个代理页面不可访问。
+    if (isTabBlocked(context, 'agent')) return const BlockedTabPage();
     // 代理页统一白底黑字（覆盖 App 全局深色主题对输入框/胶囊/弹窗的影响）。
     return Theme(
       data: buildAgentLightTheme(),
