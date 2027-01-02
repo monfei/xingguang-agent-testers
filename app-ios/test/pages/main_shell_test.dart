@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xingguangzhilian/models/enums.dart';
@@ -284,6 +286,88 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('iOS hides svip and agent tabs for accounts with hideTabs', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    configurePhoneView(tester);
+    final session = await loggedInSession(
+      diamonds: 1234,
+      isSvip: true,
+      svipExpiresAt: '2030-12-31T00:00:00.000Z',
+      hideTabs: const ['svip', 'agent'],
+    );
+    final benefits = FakeBenefitsService(balance: 1234);
+    final agentService = FakeAgentService();
+    final chatService = FakeChatService();
+    final room = RoomController(MemoryRoomStore(), debounce: Duration.zero);
+    addTearDown(room.dispose);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: const MainShell(),
+        controller: room,
+        session: session,
+        benefits: benefits,
+        agentService: agentService,
+        chatService: chatService,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.byKey(const Key('roomCloseButton')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('mainBottomBar')), findsOneWidget);
+    // iOS + hideTabs：底部只保留「开始」「设置」两个 tab。
+    expect(find.byKey(const Key('mainTab_0')), findsOneWidget);
+    expect(find.byKey(const Key('mainTab_1')), findsNothing);
+    expect(find.byKey(const Key('mainTab_2')), findsNothing);
+    expect(find.byKey(const Key('mainTab_3')), findsOneWidget);
+    // SVIP 被隐藏后，关闭直播间直接落到「设置」页。
+    expect(find.text('1. 直播间壁纸'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 20));
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('android ignores hideTabs and keeps all 4 tabs', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    configurePhoneView(tester);
+    final session = await loggedInSession(
+      diamonds: 1234,
+      isSvip: true,
+      svipExpiresAt: '2030-12-31T00:00:00.000Z',
+      hideTabs: const ['svip', 'agent'],
+    );
+    final benefits = FakeBenefitsService(balance: 1234);
+    final agentService = FakeAgentService();
+    final chatService = FakeChatService();
+    final room = RoomController(MemoryRoomStore(), debounce: Duration.zero);
+    addTearDown(room.dispose);
+    await tester.pumpWidget(
+      buildTestApp(
+        home: const MainShell(),
+        controller: room,
+        session: session,
+        benefits: benefits,
+        agentService: agentService,
+        chatService: chatService,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.byKey(const Key('roomCloseButton')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    for (final i in [0, 1, 2, 3]) {
+      expect(find.byKey(Key('mainTab_$i')), findsOneWidget);
+    }
+    expect(find.text('您已是尊贵的SVIP'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 20));
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('returning after a long exit falls back to wallpaper', (
